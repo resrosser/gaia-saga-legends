@@ -2777,7 +2777,7 @@ const sceneCh=i=>i==='tut'?TUTCH:STORY.chapters[i];
 const actOf=c=>c.act||1;
 function chNum(i){const c=STORY.chapters[i];let n=0;for(let k=0;k<=i;k++)if(actOf(STORY.chapters[k])===actOf(c)&&!STORY.chapters[k].camp)n++;return n;}
 function chLabel(i){const c=STORY.chapters[i];if(c.label)return c.label;if(c.camp)return 'Camp';return (['','','Act Two, ','Act Three, ','Act Four, '][actOf(c)]||'')+'Chapter '+chNum(i);}
-const chapterOpen=i=>{const c=STORY.chapters[i];if(c&&c.sideStart)return STORY_DONE.includes(typeof SIDE_GATE!=='undefined'?SIDE_GATE:'g4');return i===0||STORY_DONE.includes(STORY.chapters[i-1].id);};
+const chapterOpen=i=>{const c=STORY.chapters[i];if(c&&c.free)return true;if(c&&c.sideStart)return STORY_DONE.includes(typeof SIDE_GATE!=='undefined'?SIDE_GATE:'g4');return i===0||STORY_DONE.includes(STORY.chapters[i-1].id);};
 
 function storyHTML(){
  return `<div class="title story"><div class="logo pf"><span style="font-size:20px">STORY MODE</span></div><div class="subt">${STORY.title}</div><div class="pick">Choose a chapter</div>
@@ -6875,6 +6875,317 @@ function sCut(scene,cast,lines,extra){const a=lines.map((ln,i)=>(extra&&extra[i]
  add('sr4',{scene:'vats',cast:[['sarat',60,1],['chronos',120,-1],['vane',150,-1]],ix:{9:[['on','sari',30,1]],10:[['on','shard',14,1]],12:[['scene','mind'],['on','sarat',96,1],['on','shard',140,-1],['on','sari',60,1]]},wscene:'mind',wcast:[['sarat',96,1],['shard',130,-1],['sari',62,1]],wx:{0:[['down','shard'],['down','sari']],6:[['scene','vats'],['on','sara',80,1],['on','chronos',120,-1]]}});
 })();
 
+/* ============ Story: The Saviors, The Celestial Reckoning ============ */
+/* A standalone campaign set a few years after CREED's fall. Open from the start. */
+STORY.acts[9]='The Saviors: The Celestial Reckoning';
+Object.assign(BG_FALLBACK,{bg_fengren:'bg_snowtown',bg_dwarf_vault:'bg_dungeon_gate',bg_creed_airfield:'bg_iron_hangar',bg_sky_storm:'bg_iron_deck',bg_drowned_city:'bg_bridge',bg_caldera:'bg_iron_engine',bg_celestial_rift:'bg_star_vault'});
+
+/* ---------- story cards ---------- */
+sClone('frostcapt','mercjob',{name:'Brannoc Vey',type:'personality',cost:4,sub:'Personality (Captain of the Grey Wolves)',life:8,combat:4,magic:0,flav:'He has never lost a contract. He has lost a great many sellswords, which is not the same thing.'});
+sClone('breach','chaosstorm',{name:'The Wound in the Sky',type:'personality',cost:7,sub:'Personality (Ether Breach)',life:12,combat:3,magic:6,flav:'The world did not crack all at once. It started here, with a sound like a bell breaking.'});
+sClone('tidecaller','naga',{name:'Thalassa, the Tidecaller',type:'personality',cost:7,sub:'Personality (Demi-god of the Aquanaut)',life:13,combat:5,magic:6,flav:'She sings to the sea, and the sea climbs the walls to listen.'});
+sClone('cinderwing','firedragon',{name:'Ignaros, the Cinderwing',type:'personality',cost:8,sub:'Personality (Demi-god of the Phoenix)',life:14,combat:6,magic:5,flav:'Where his shadow passes, the grass remembers how to burn.'});
+sClone('aquanaut','waterelem',{name:'The Aquanaut',type:'personality',cost:10,sub:'Personality (Celestial God, half-awakened)',life:20,combat:6,magic:9,flav:'Old as the first rain. It dreamed of an empty, quiet world, and it is waking up to make one.'});
+sClone('phoenixgod','fireelem',{name:'The Phoenix',type:'monster',cost:9,sub:'Monster (Celestial God, half-awakened)',life:16,combat:7,magic:8,flav:'Every ending is a beginning to the Phoenix. It does not understand why mortals mind.'});
+Object.assign(ART_ALIAS,{frostcapt:'mercjob',breach:'chaosstorm',tidecaller:'naga',cinderwing:'firedragon',aquanaut:'waterelem',phoenixgod:'fireelem'});
+Object.assign(SPR,{
+ sylvanus:{hair:'#6a5a3a',hs:'long',skin:'#c8a070',out:'#3a4a2a',acc:'#8a6a3a',leg:'#2a2a1a',eye:'#5aa05a',wpn:'gun',x:['elf']},
+ kai:{hair:'#2a1a1a',hs:'short',skin:'#a87a5a',out:'#6a3a2a',acc:'#c8a040',leg:'#3a2a1a',eye:'#3a2a1a',wpn:'greatsword',sc:1.25},
+ ana:{hair:'#7a4a2a',hs:'long',skin:'#f0d0b0',out:'#8a7a5a',acc:'#c8a040',leg:'#5a4a3a',eye:'#3a6a3a',x:['goggles']},
+ corvallis:{hair:'#3a3a4a',hs:'spiky',skin:'#d8b090',out:'#1a1a2a',acc:'#c02a2a',leg:'#1a1a2a',eye:'#ffd040',wpn:'knife',x:['hood'],sc:.8},
+ roy:{hair:'#8a5a2a',hs:'spiky',skin:'#e0b890',out:'#2a4a2a',acc:'#c02a2a',leg:'#2a3a2a',eye:'#2a2a2a',wpn:'knife',sc:.62},
+ marcus:{hair:'#a8a8b0',hs:'short',skin:'#f0d8c0',out:'#5a1a2a',acc:'#ffd040',leg:'#2a1a1a',eye:'#3a3a6a'},
+ goblin:{hair:'#2a2a1a',hs:'bald',skin:'#7a9a4a',out:'#5a4a2a',acc:'#8a6a3a',leg:'#3a2a1a',eye:'#ffd040',wpn:'knife',sc:.75},
+ frostcapt:{hair:'#c8c8d0',hs:'short',skin:'#d8b090',out:'#5a5a6a',acc:'#e8e8f0',leg:'#2a2a2a',eye:'#3a5a8a',wpn:'sword',x:['beard'],sc:1.05},
+ tidecaller:{hair:'#2a8ac8',hs:'long',skin:'#6ab0c8',out:'#1a4a6a',acc:'#c8f0ff',leg:'#1a3a5a',eye:'#e0ffff',wpn:'staff',glow:'#60c0ff',sc:1.3},
+ cinderwing:{hair:'#ff6a1a',hs:'spiky',skin:'#c86a3a',out:'#6a1a0a',acc:'#ffd040',leg:'#3a0a0a',eye:'#fff0a0',glow:'#ff8a20',sc:1.35,x:['horns']},
+ aquanaut:{hair:'#1a5a9a',hs:'long',skin:'#4a8ab8',out:'#0a2a4a',acc:'#a0e0ff',leg:'#0a2a4a',eye:'#ffffff',glow:'#40a0ff',sc:1.6,x:['crown']},
+ phoenixgod:{hair:'#ffb02a',hs:'spiky',skin:'#e88a3a',out:'#8a1a0a',acc:'#fff0a0',leg:'#5a0a0a',eye:'#ffffff',glow:'#ffa040',sc:1.6,x:['crown']},
+});
+
+/* ---------- decks ---------- */
+const svOk=L=>L.filter(id=>CARDS[id]);
+const SV_BASE=svOk(['archaeologist','archaeologist','musketeer','musketeer','lancer','martialartist','monsterhunter','monsterhunter','doctor','hunter','adventurer','marksman','musket','longbow','fieldplate','towershield','fireburst','healingtouch','parry','parry','tumble','assault','flurryev','mend','quickdraw','swiftstrike']);
+const SV_D1=['kai',...SV_BASE];
+const SV_D2=['kai','ana',...SV_BASE];
+const SV_D4=['ana','roy','sylvanus','corvallis',...SV_BASE];
+const SV_D5=['kai','ana','corvallis','roy',...SV_BASE];
+const SV_D7=['sylvanus','kai','corvallis','roy',...SV_BASE];
+const SV_D8=['ana','kai','corvallis','roy',...SV_BASE];
+const SV_GREY=svOk(['frostcapt','mercjob','mercjob','mercjob','bandit','bandit','musketeer','musketeer','lancer','grenadier','grenadier','archer','archer','direwolf','direwolf','yeti','iceelem','conscript','conscript','pistol','blunderbuss','troopervest','overcoat','haymaker','quickdraw','parry']);
+const SV_RUIN=svOk(['marcus','orc','orc','orc','goblin','goblin','goblin','goblin','shaman','shaman','ogre','bandit','bandit','thiefm','sapper','blunderbuss','troopervest','fear','choke','haymaker','tumble','pistol']);
+const SV_CORV=svOk(['corvallis','ninja','ninja','assassin','assassin','thiefm','thiefm','bandit','pirate','pirate','creedcog','creedcog','magitracker','golem','creedtrooper','creedtrooper','katana','pistol','tumble','tumble','swiftstrike','quickdraw','fear']);
+const SV_WORLD=svOk(['breach','windelem','windelem','cloudelem','cloudelem','earthelem','earthelem','fireelem','fireelem','waterelem','iceelem','harpy','harpy','imp','imp','imp','ethersurge','earthquake','etherrift','gale','razorwind','fear']);
+const SV_TIDE=svOk(['tidecaller','waterelem','waterelem','waterelem','naga','naga','naga','merfolk','merfolk','merfolk','merfolk','iceelem','iceelem','cloudelem','cloudelem','gale','gale','choke','entangle','weaken','iceblast','iceshield']);
+const SV_CINDER=svOk(['cinderwing','fireelem','fireelem','fireelem','fireelem','imp','imp','imp','harpy','harpy','roc','earthelem','fireball','fireburst','fireburst','firebolt','firebolt','summonfire','enflame','earthquake','fear']);
+const SV_MARCUS=svOk(['marcus','orc','orc','orc','orc','goblin','goblin','goblin','shaman','shaman','ogre','mercjob','mercjob','bandit','bandit','thiefm','thiefm','assassin','blunderbuss','pistol','troopervest','haymaker','choke','fear']);
+const SV_GODS=svOk(['aquanaut','phoenixgod','waterelem','waterelem','fireelem','fireelem','naga','naga','cloudelem','earthelem','firedragon','roc','harpy','harpy','fireball','iceblast','earthquake','ethersurge','gale','razorwind','summonfire','weaken']);
+
+/* ---------- battle rules: the world falling apart ---------- */
+async function svHitFront(P,n,src,max){let us=P.front.filter(u=>alive(u)&&u!==P.main);if(max)us=us.sort(()=>Math.random()-.5).slice(0,max);for(const u of us)if(alive(u))await damage(u,n,src||{});}
+{const _rtsV=rulesTurnStart;rulesTurnStart=async function(pi){
+ const r=await _rtsV(pi);if(!G||G.over||pi!==0)return r;const R=G.rules||{};const A=G.players[0],B=G.players[1];
+ if(R.royfall&&G.turnNo>=5&&!G.royIn){G.royIn=1;await beatOnce('roy');sFront(A,'roy');render();}
+ if(R.unrest&&G.turnNo>=3){const k=Math.floor(Math.random()*3);
+  if(k===0){log('The ground heaves. Everything on the front lines takes a battering.');await svHitFront(A,1);await svHitFront(B,1);}
+  else if(k===1){log('An ether surge washes over the battlefield. Both sides gain 1 gold.');A.gold++;B.gold++;}
+  else{log('Lightning splits the sky and strikes at random.');await svHitFront(A,1,{elem:'Air'},1);await svHitFront(B,1,{elem:'Air'},1);}}
+ if(R.flood&&G.turnNo>=4){log('The flood rises. Water drags at everyone on the front lines.');await beatOnce('flood');await svHitFront(A,1,{elem:'Water'},2);await svHitFront(B,1,{elem:'Water'},1);}
+ if(R.wildfire&&G.turnNo>=4){log('Wildfire races across the caldera.');await beatOnce('fire');await svHitFront(A,1,{elem:'Fire'},1);await svHitFront(B,1,{elem:'Fire'},1);}
+ render();return r;};}
+
+/* ---------- chapters ---------- */
+STORY.chapters.push(
+{id:'sv1',act:9,free:true,label:'Chapter 1',icon:'sylvanus',bg:'bg_fengren',rules:['story'],title:'Snowblind',place:'The frozen wastes of Fengren',foeName:'Brannoc Vey and the Grey Wolves',fa:'sav',fb:'ic',
+ mainA:'sylvanus',deckA:SV_D1,mainB:'frostcapt',deckB:SV_GREY,setup:g=>{sFront(g.players[0],'kai');},
+ turnBeats:{5:'tremor'},
+ beats:{tremor:{title:'THE MOUNTAIN',lines:[['kai','Did the mountain just... hiccup?',{name:'Kai'}],['sylvanus','Mountains don\'t hiccup. Shoot the man in front of you.',{name:'Sylvanus'}]]}},
+ reward:'The Grey Wolves break. Then the mountain breaks too.',
+ intro:[
+  [N_,"Fengren does not forgive. The wind comes off the glaciers sharp enough to skin a man, and the only people who come here willingly are the ones being paid to.",{place:'The frozen wastes of Fengren',bg:'bg_fengren',music:'tension'}],
+  [N_,"Two mercenary companies had been paid to fight over the same frozen pass. Neither of them remembered who had paid them, or why the pass mattered."],
+  ['kai',"Sylvanus. Sylvanus. I have been thinking.",{name:'Kai'}],
+  ['sylvanus',"Don't.",{name:'Sylvanus'}],
+  ['kai',"When this is over, I am going to eat an entire roast boar. By myself. And then I am going to find a woman who likes men who eat entire roast boars.",{name:'Kai'}],
+  ['sylvanus',"That's two things nobody's ever found in Fengren.",{name:'Sylvanus'}],
+  ['kai',"You are very gloomy for a man who just had a birthday. Two hundred years! We should celebrate!",{name:'Kai'}],
+  ['sylvanus',"I don't remember the first hundred and ninety. Not much to celebrate.",{name:'Sylvanus'}],
+  [N_,"Across the snowfield, a line of grey cloaks rose out of the drifts."],
+  ['frostcapt',"Shear! I heard you got old. Thought I'd come see if it's true.",{name:'Brannoc Vey'}],
+  ['sylvanus',"Brannoc. I heard you got paid twice for this job.",{name:'Sylvanus'}],
+  ['frostcapt',"Three times. I'm a businessman. Wolves! Earn your wages!",{name:'Brannoc Vey'}],
+  ['kai',"I will fight better if someone promises me boar.",{name:'Kai'}],
+  ['sylvanus',"Fine. Boar. Now move.",{name:'Sylvanus'}]],
+ win:[
+  ['frostcapt',"Fall back! We're not paid enough to freeze AND lose!",{name:'Brannoc Vey'}],
+  [N_,"The Grey Wolves had barely broken when the ground split under the snow. A sound rolled down from the mountain, deep and long, like something very old clearing its throat.",{music:'omen'}],
+  ['kai',"That one was definitely a hiccup.",{name:'Kai'}],
+  ['sylvanus',"There's a light up there. Halfway up the cliff. Somebody's in the mountain.",{name:'Sylvanus'}],
+  ['kai',"Somebody with a fire, maybe. And food.",{name:'Kai'}],
+  ['sylvanus',"...Somebody with trouble. Come on.",{name:'Sylvanus'}]]},
+
+{id:'sv2',act:9,seamless:true,label:'Chapter 2',icon:'ana',bg:'bg_dwarf_vault',title:'The Sealed Hall',place:'A Dwarven ruin carved into the mountain',foeName:'Marcus Stemgold III and his hired Orcs',fa:'sav',fb:'mu',
+ mainA:'sylvanus',deckA:SV_D2,mainB:'marcus',deckB:SV_RUIN,setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');const m=g.players[1].main;if(m)m.mods.life+=5;g.players[1].gold+=1;},
+ turnBeats:{4:'lodestone'},
+ beats:{lodestone:{title:'THE LODESTONE',lines:[['ana','Please, nobody touch the pedestal! It is humming. Pedestals should not hum!',{name:'Ana'}],['marcus','Everything I touch becomes mine. That is how my family has always done business.',{name:'Marcus Stemgold III'}]]}},
+ reward:'The Celestial Lodestone wakes. The sky splits red and blue.',
+ intro:[
+  [N_,"The ruin had been sealed for three thousand years. The Dwarves who carved it had left only one warning over the door, and it had taken Ana eleven months to translate it.",{place:'The Sealed Hall',bg:'bg_dwarf_vault',music:'delve'}],
+  ['ana',"'Here sleeps the Lodestone. Here it must remain, until the stars forget.' Oh, that's beautiful. That's going straight into my paper.",{name:'Ana'}],
+  ['ana',"The seal is a lattice lock. Old Dwarven. If I turn the third ring... and the seventh... there!",{name:'Ana'}],
+  [N_,"The door opened. Inside, on a pedestal of black iron, lay a stone the size of a heart. It glowed red on one side and blue on the other."],
+  ['marcus',"Magnificent work, Miss Ana. Truly. The Stemgold family thanks you.",{name:'Marcus Stemgold III'}],
+  ['ana',"Marcus? From the university? What are you doing all the way out here?",{name:'Ana'}],
+  ['marcus',"Following you, my dear. For eleven months. You really should check behind you more often.",{name:'Marcus Stemgold III'}],
+  ['marcus',"Lads! The lady's finished the hard part. Take the stone.",{name:'Marcus Stemgold III'}],
+  ['orc',"Stone shiny. Boss pays gold for shiny stone.",{name:'Orc mercenary'}],
+  ['goblin',"Can we keep the lady's hat? It has goggles on it!",{name:'Goblin'}],
+  ['ana',"You can NOT keep my hat!",{name:'Ana'}],
+  [N_,"That was when two strangers came through the broken door, half frozen and very annoyed."],
+  ['kai',"Hello! We saw your light. Is that a fire? Is there food?",{name:'Kai'}],
+  ['sylvanus',"Kai. They have axes.",{name:'Sylvanus'}],
+  ['kai',"Ah. Then I will need the food after.",{name:'Kai'}]],
+ win:[
+  ['marcus',"Retreat! Retreat, you useless brutes! I am not paying you to lose!",{name:'Marcus Stemgold III'}],
+  ['ana',"Thank you. Both of you. I don't know who you are, but...",{name:'Ana'}],
+  [N_,"Her hand brushed the pedestal as she turned. The Lodestone lit up like a struck bell.",{music:'omen'}],
+  [N_,"Light poured up through the mountain. When it reached the sky, the sky tore open: one half burning red, the other half drowning blue. Far away, two enormous shapes stirred in their sleep."],
+  ['ana',"Oh no. Oh no, no, no. The rest of the inscription. 'Until the stars forget.' It isn't a poem. It's a lock. And I just opened it.",{name:'Ana'}],
+  ['sylvanus',"What did you open?",{name:'Sylvanus'}],
+  ['ana',"The Phoenix and the Aquanaut. The Celestial gods who drowned and burned the world before the Dwarves sealed them. The Lodestone was their cage. I think we have... maybe a few weeks.",{name:'Ana'}],
+  ['kai',"Before the end of the world?",{name:'Kai'}],
+  ['ana',"Before the end of the world.",{name:'Ana'}],
+  ['kai',"...Then I am definitely eating that boar first.",{name:'Kai'}]]},
+
+{id:'sv3',act:9,seamless:true,label:'Chapter 3',icon:'corvallis',bg:'bg_creed_airfield',title:'Shiny Things',place:'An abandoned CREED airfield',foeName:'Corvallis',fa:'sav',fb:'sav',
+ mainA:'sylvanus',deckA:SV_D2,mainB:'corvallis',deckB:SV_CORV,setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');const m=g.players[1].main;if(m)m.mods.life+=4;},
+ turnBeats:{4:'shiny'},
+ beats:{shiny:{title:'SHIIIINEEEY',lines:[['corvallis','Stone. Red. Blue. Shiiiiinnneeeyyy.',{name:'Corvallis'}],['sylvanus','He\'s staring at it instead of fighting. Use that.',{name:'Sylvanus'}]]}},
+ reward:'Corvallis joins the crew. So does a CREED airship.',
+ intro:[
+  [N_,"To stop gods, Ana said, you had to reach the places where the world was thinnest. They were scattered across half of Gaia. That meant they needed something fast.",{place:'An abandoned CREED airfield',bg:'bg_creed_airfield',music:'intrigue'}],
+  [N_,"CREED had been gone for years. Its airfields had not. They sat rusting in the hills, full of things nobody had been brave enough to steal."],
+  ['ana',"There. A Vanguard-class carrier. If the ether core still holds a charge, she might fly.",{name:'Ana'}],
+  ['sylvanus',"Old CREED posters on the hangar wall. 'Wanted: members of the Black Hand Syndicate.' Somebody really hated those people.",{name:'Sylvanus'}],
+  ['kai',"I hear they were heroes, in the end. Heroes and thieves. Like us, maybe.",{name:'Kai'}],
+  ['sylvanus',"We're not heroes.",{name:'Sylvanus'}],
+  [N_,"A shadow dropped from the rafters and landed on the Lodestone's carrying case."],
+  ['corvallis',"Mine now. Corvallis take. Big price, many coin.",{name:'Corvallis'}],
+  ['ana',"Please put that down! It's holding back the end of the world!",{name:'Ana'}],
+  ['corvallis',"End of world. Hm. Then... very big price.",{name:'Corvallis'}],
+  ['kai',"He is very small to be this rude.",{name:'Kai'}],
+  ['corvallis',"Corvallis not small. Corvallis compact.",{name:'Corvallis'}]],
+ win:[
+  ['corvallis',"Fine. Fine! Corvallis give back. Hmph.",{name:'Corvallis'}],
+  ['ana',"Thank you. You know, if the gods wake, there won't be anyone left to sell things to.",{name:'Ana'}],
+  ['corvallis',"...No buyers? Bad business.",{name:'Corvallis'}],
+  ['ana',"But the places we're going are full of ancient treasure. Dwarven vaults. Sunken temples.",{name:'Ana'}],
+  ['corvallis',"Treasure. Corvallis come. Corvallis protect stone. For now.",{name:'Corvallis'}],
+  ['sylvanus',"Great. A thief.",{name:'Sylvanus'}],
+  ['corvallis',"Not thief. Treasure professional.",{name:'Corvallis'}],
+  [N_,"The carrier's engines coughed, groaned, and caught. For the first time in years, a CREED airship lifted off the ground. Nobody aboard knew how to fly it.",{music:'journey'}]]},
+
+{id:'sv4',act:9,seamless:true,label:'Chapter 4',icon:'kai',bg:'bg_sky_storm',rules:['story','unrest','royfall'],title:'The World Breaks',place:'The skies over the Shattered Coast',foeName:'the wound in the sky',fa:'sav',fb:'hee',
+ mainA:'kai',deckA:SV_D4,mainB:'breach',deckB:SV_WORLD,setup:g=>{sFront(g.players[0],'sylvanus');sFront(g.players[0],'ana');g.players[0].gold+=1;},
+ beats:{roy:{title:'INCOMING',lines:[['roy','Look out beloooow! ...Oof. Ow. Hello. I am a ninja.',{name:'Roy'}],['kai','A tiny man fell from the sky! Is that a good sign?',{name:'Kai'}],['sylvanus','Nothing\'s a good sign anymore. Can you fight, ninja?',{name:'Sylvanus'}],['roy','Yes! Mostly! Point me at something!',{name:'Roy'}]]}},
+ reward:'The first breach is sealed. The crew gains a very small ninja.',
+ intro:[
+  [N_,"The world did not end all at once. It came apart in pieces. Lakes boiled. Forests froze in summer. Rocks fell upward and stayed there.",{place:'The skies over the Shattered Coast',bg:'bg_sky_storm',music:'tension'}],
+  ['ana',"There! The first instability point. The ether is bleeding out of the sky like water from a cracked bowl.",{name:'Ana'}],
+  ['kai',"Bowls. Soup. I am hungry again.",{name:'Kai'}],
+  ['sylvanus',"How do we fix a crack in the sky?",{name:'Sylvanus'}],
+  ['ana',"The Lodestone can seal it. I have to get close. But the breach won't sit still for it. It'll throw everything it has at us.",{name:'Ana'}],
+  ['corvallis',"Everything? Even shiny?",{name:'Corvallis'}],
+  ['ana',"Mostly lightning, I'd think.",{name:'Ana'}],
+  ['corvallis',"Lightning very shiny. Corvallis conflicted.",{name:'Corvallis'}],
+  [N_,"The sky tore wider. Storms poured out of it, and things made of storm, and things worse than that."]],
+ win:[
+  ['ana',"Now! Hold the Lodestone steady!",{name:'Ana'}],
+  [N_,"Blue light flared, then red, then nothing. The wound in the sky closed like an eye.",{music:'reflect'}],
+  ['roy',"That was amazing! Do you do that every day?",{name:'Roy'}],
+  ['sylvanus',"Who are you?",{name:'Sylvanus'}],
+  ['roy',"Roy! Ninja! I was on a sky-skiff and the sky sort of... ate it. Can I stay? I'm very helpful. I can hide in a teapot.",{name:'Roy'}],
+  ['kai',"He can stay. He is the only one shorter than Corvallis. That makes me happy.",{name:'Kai'}],
+  ['corvallis',"Corvallis compact!",{name:'Corvallis'}],
+  ['ana',"Four more points to go. And they're getting stronger. Something is guarding them.",{name:'Ana'}]]},
+
+{id:'sv5',act:9,seamless:true,label:'Chapter 5',icon:'tidecaller',bg:'bg_drowned_city',rules:['story','flood'],title:'Tidecaller',place:'Marisport, a harbor city sinking into the sea',foeName:'Thalassa, the Tidecaller',fa:'sav',fb:'hee',
+ mainA:'sylvanus',deckA:SV_D5,mainB:'tidecaller',deckB:SV_TIDE,setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');},
+ turnBeats:{6:'kaisong'},
+ beats:{flood:{title:'THE WATER RISES',lines:[['ana','The tide is coming in faster! Keep moving or it will pull you under!',{name:'Ana'}]]},
+  kaisong:{title:'A SONG',lines:[['tidecaller','Sweet giant. Lay down your sword. The sea is so soft. Stay with me.',{name:'Thalassa'}],['kai','She is very beautiful and she wants to drown me. ...This is the story of my life.',{name:'Kai'}]]}},
+ reward:'Thalassa falls. Marisport\'s bells ring above the water again.',
+ intro:[
+  [N_,"Marisport had been a city of bridges and bells. Now the sea was climbing its walls one street at a time, and the bells rang under the water.",{place:'Marisport, the sinking city',bg:'bg_drowned_city',music:'omen'}],
+  ['ana',"The second point is in the harbor. Right where the water is rising fastest.",{name:'Ana'}],
+  [N_,"Out of the waves rose a woman made of sea foam and moonlight. Her voice was the sound of every tide that had ever come in."],
+  ['tidecaller',"Little mortals. You carry the stone that kept my master sleeping. Give it to the sea, and I will let you sink gently.",{name:'Thalassa, the Tidecaller'}],
+  ['sylvanus',"Pass.",{name:'Sylvanus'}],
+  ['tidecaller',"The Aquanaut will wash this world clean. No more wars. No more hunger. Only quiet water, forever.",{name:'Thalassa, the Tidecaller'}],
+  ['kai',"No more hunger sounds nice. But no more food sounds terrible.",{name:'Kai'}],
+  ['roy',"I can't swim! I'm a ninja, ninjas don't swim, we just... appear!",{name:'Roy'}],
+  ['corvallis',"Sunken city. Sunken treasure. Corvallis swim very good.",{name:'Corvallis'}]],
+ win:[
+  ['tidecaller',"You cannot hold back the sea forever, little mortals. Only... a little longer.",{name:'Thalassa, the Tidecaller'}],
+  [N_,"She came apart into salt spray. Ana raised the Lodestone, and the harbor went still. Slowly, the water began to fall back down the streets.",{music:'remembrance'}],
+  ['kai',"She called me sweet giant. Nobody has ever called me sweet giant.",{name:'Kai'}],
+  ['sylvanus',"She was trying to kill you.",{name:'Sylvanus'}],
+  ['kai',"Nobody is perfect.",{name:'Kai'}],
+  ['corvallis',"Found. Gold bell. Very shiny. Corvallis keep.",{name:'Corvallis'}],
+  ['ana',"Corvallis, that's the city's bell.",{name:'Ana'}],
+  ['corvallis',"...Corvallis give back. Later."]]},
+
+{id:'sv6',act:9,seamless:true,label:'Chapter 6',icon:'cinderwing',bg:'bg_caldera',rules:['story','wildfire'],title:'Cinderwing',place:'The Caldera of Vhal, where the mountains are waking',foeName:'Ignaros, the Cinderwing',fa:'sav',fb:'creed',
+ mainA:'sylvanus',deckA:SV_D5,mainB:'cinderwing',deckB:SV_CINDER,setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'corvallis');},
+ turnBeats:{6:'memory'},
+ beats:{fire:{title:'WILDFIRE',lines:[['roy','The ground is on fire! The AIR is on fire! Is the fire on fire?!',{name:'Roy'}]]},
+  memory:{title:'SMOKE',lines:[['sylvanus','I know this smell. Burning pine and ash. I\'ve stood in a fire like this before. A long time ago.',{name:'Sylvanus'}],['kai','Stay with us, old man. Remember later.',{name:'Kai'}]]}},
+ reward:'Ignaros falls. Sylvanus remembers the smell of a burning forest.',
+ intro:[
+  [N_,"The third point lay in the Caldera of Vhal. The old volcanoes there had slept for ten thousand years. They were not sleeping anymore.",{place:'The Caldera of Vhal',bg:'bg_caldera',music:'tension'}],
+  ['ana',"The heat is incredible. The ether here is burning, not bleeding.",{name:'Ana'}],
+  [N_,"Something enormous landed on the rim of the caldera. Its wings were made of embers, and where it breathed, the stones melted."],
+  ['cinderwing',"Water-singer Thalassa has fallen to you. Good. She was always slow. I am not.",{name:'Ignaros, the Cinderwing'}],
+  ['cinderwing',"The Phoenix will burn this tired world to ash, and from the ash, something better will grow. You are only kindling.",{name:'Ignaros, the Cinderwing'}],
+  ['sylvanus',"I've been called worse.",{name:'Sylvanus'}],
+  ['roy',"I haven't! I'm offended! I'm very offended!",{name:'Roy'}],
+  ['corvallis',"Big bird. Gold eyes. ...Shiiiiinnneeeyyy.",{name:'Corvallis'}],
+  ['sylvanus',"Corvallis. Focus.",{name:'Sylvanus'}]],
+ win:[
+  ['cinderwing',"Kindling... that burns... back...",{name:'Ignaros, the Cinderwing'}],
+  [N_,"The Cinderwing crashed into the caldera and the fire went out of the mountain all at once. Ana sealed the third point while the ash was still falling.",{music:'embers'}],
+  ['sylvanus',"There was a forest. Long ago. It burned, and I was in it. I was trying to carry someone out.",{name:'Sylvanus'}],
+  ['ana',"Do you remember who?",{name:'Ana'}],
+  ['sylvanus',"No. Just that I didn't make it in time.",{name:'Sylvanus'}],
+  ['kai',"You make it in time now. Every time. That counts for something.",{name:'Kai'}],
+  ['sylvanus',"...Maybe.",{name:'Sylvanus'}]]},
+
+{id:'sv7',act:9,seamless:true,label:'Chapter 7',icon:'marcus',bg:'bg_sky_storm',title:'Trust',place:'Aboard the airship, over the Endless Sea',foeName:'Marcus Stemgold III',fa:'sav',fb:'mu',
+ mainA:'ana',deckA:SV_D7,mainB:'marcus',deckB:SV_MARCUS,setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'sylvanus');const m=g.players[1].main;if(m)m.mods.life+=6;g.players[1].gold+=1;},
+ turnBeats:{5:'ana'},
+ beats:{ana:{title:'ANA',lines:[['ana','I believed you, Marcus. I keep believing people. I thought that was a good thing.',{name:'Ana'}],['sylvanus','It is. Just not with him.',{name:'Sylvanus'}]]}},
+ reward:'The Lodestone is back where it belongs. Ana keeps it closer now.',
+ intro:[
+  [N_,"Two points remained. The crew took the night to rest above the clouds. Ana could not sleep. She was on deck when the little boat drew alongside.",{place:'Over the Endless Sea, at night',bg:'bg_sky_storm',music:'reflect'}],
+  ['marcus',"Ana! Ana, thank the stars. Please, help me aboard. The Orcs turned on me. I've been drifting for days.",{name:'Marcus Stemgold III'}],
+  ['ana',"Marcus? You... you robbed me.",{name:'Ana'}],
+  ['marcus',"I know. I know. I was a fool, and I've had a great deal of time to think about it. The world is ending, Ana. I don't want to die a thief.",{name:'Marcus Stemgold III'}],
+  [N_,"Ana helped him aboard. She gave him a blanket, and tea, and told him everything about the last two points."],
+  [N_,"When she woke at dawn, the Lodestone was gone. So was Marcus. And the airship was surrounded.",{music:'tension'}],
+  ['marcus',"Good morning, everyone! I've brought friends. Larger friends, this time. The Lodestone is going to the highest bidder, and believe me, the bidding has been spectacular.",{name:'Marcus Stemgold III'}],
+  ['ana',"You lied to me.",{name:'Ana'}],
+  ['marcus',"My dear, I lie to everyone. You were simply the only one who listened.",{name:'Marcus Stemgold III'}],
+  ['corvallis',"He steal from US? Nobody steal from Corvallis. That is Corvallis job.",{name:'Corvallis'}],
+  ['ana',"No. This one's mine.",{name:'Ana'}]],
+ win:[
+  ['marcus',"Wait! Wait! Let's negotiate! Everyone has a price!",{name:'Marcus Stemgold III'}],
+  ['ana',"Not everyone, Marcus. Give me the stone.",{name:'Ana'}],
+  [N_,"Marcus Stemgold III left the airship the same way he came: in a very small boat, with nothing at all.",{music:'remembrance'}],
+  ['ana',"I'm sorry. All of you. It was my fault.",{name:'Ana'}],
+  ['sylvanus',"You trusted somebody. That's not a crime. It's just expensive sometimes.",{name:'Sylvanus'}],
+  ['kai',"Also, you punched him very hard. I was proud.",{name:'Kai'}],
+  ['roy',"Can we get some sleep before the next apocalypse?",{name:'Roy'}],
+  ['ana',"Two days. Then the last point. Where sky and sea meet.",{name:'Ana'}]]},
+
+{id:'sv8',act:9,seamless:true,label:'Chapter 8',icon:'aquanaut',bg:'bg_celestial_rift',title:'Reckoning',place:'The edge of the world, where the sky meets the sea',foeName:'the Phoenix and the Aquanaut',fa:'sav',fb:'hee',
+ mainA:'sylvanus',deckA:SV_D8,mainB:'aquanaut',deckB:SV_GODS,
+ setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');sFront(g.players[1],'phoenixgod');g.players[0].gold+=1;
+  g.goal={holdUntil:12,holdWin:'Ana drives the Lodestone into the last point. The gods scream, and sleep.',cantKill:1,cantKillText:'The Aquanaut is a god. It cannot be killed, only held back. Hold out until the seal is ready.'};g.endOnMain=1;},
+ turnBeats:{6:'half',10:'nearly'},
+ beats:{half:{title:'HALFWAY',lines:[['ana','The seal is half built! I need more time!',{name:'Ana'}],['kai','Then we will give you more time. That is what friends do.',{name:'Kai'}]]},
+  nearly:{title:'ALMOST',lines:[['corvallis','Corvallis not run. Corvallis... stay. Weird feeling.',{name:'Corvallis'}],['sylvanus','That feeling\'s called being one of us. Get used to it.',{name:'Sylvanus'}]]}},
+ reward:'Act complete: The Celestial Reckoning. The gods sleep again. The Saviors have a name.',
+ intro:[
+  [N_,"At the edge of the world, the sky came down to touch the sea. That was where the last point waited. And that was where the gods had already begun to wake.",{place:'The edge of the world',bg:'bg_celestial_rift',music:'prologue'}],
+  [N_,"The Aquanaut rose from the water, a tide with a face. The Phoenix rose from the clouds, a sunrise with wings. Even half asleep, they were larger than mountains."],
+  ['aquanaut',"WHO CARRIES OUR CAGE.",{name:'The Aquanaut'}],
+  ['phoenixgod',"SMALL THINGS. BRIEF THINGS. WHY DO YOU STAND AGAINST THE ENDING.",{name:'The Phoenix'}],
+  ['ana',"Because it's our world. It's messy and unfair and full of liars, and it's ours.",{name:'Ana'}],
+  ['ana',"I need time to build the last seal. A lot of it. I can't fight and do this at once.",{name:'Ana'}],
+  ['sylvanus',"Then don't fight. We'll do that part.",{name:'Sylvanus'}],
+  ['kai',"If we survive, I want it known: I am eating two boars.",{name:'Kai'}],
+  ['roy',"If we survive, I want it known that I was very brave!",{name:'Roy'}],
+  ['corvallis',"If survive, Corvallis want... Corvallis not know. Stay with crew, maybe.",{name:'Corvallis'}],
+  ['sylvanus',"Then let's survive. Everybody. Hold the line.",{name:'Sylvanus'}]],
+ win:[
+  [N_,"Ana drove the Lodestone into the heart of the last point. Red and blue light met, and folded together, and closed. The gods did not die. They sank back into their long dream, one into the sea and one into the sky.",{music:'remembrance'}],
+  [N_,"The storms stopped. The seas fell. Somewhere very far away, Marisport's bells rang out over dry streets."],
+  ['ana',"It's done. Not forever. The Lodestone will hold for a thousand years, maybe more. But it's done.",{name:'Ana'}],
+  ['kai',"We saved the world. Does saving the world come with dinner?",{name:'Kai'}],
+  ['roy',"We should have a name! Heroes always have a name!",{name:'Roy'}],
+  ['corvallis',"Treasure Hunters. Shiny Hunters.",{name:'Corvallis'}],
+  ['ana',"How about the Saviors? We did save it. Sort of by accident.",{name:'Ana'}],
+  ['sylvanus',"...The Saviors. Fine. As long as nobody expects us to do this again.",{name:'Sylvanus'}],
+  [N_,"That night, under a sky that was only one color again, Sylvanus dreamed of a burning forest and a girl's voice calling his name. His real name. When he woke, he still had it.",{music:'celebration'}],
+  [N_,"He didn't tell the others yet. Some things you keep until you're sure they're real. But for the first time in two hundred years, he knew where to start looking."]]}
+);
+
+/* ---------- music: [intro, win, battle] ---------- */
+Object.assign(STORY_MUSIC,{sv1:['tension','omen','skirmish'],sv2:['delve','omen','clash'],sv3:['intrigue','journey','steamwork'],sv4:['tension','reflect','skyfire'],
+ sv5:['omen','remembrance','colossus'],sv6:['tension','embers','dread'],sv7:['reflect','remembrance','duel'],sv8:['prologue','celebration','boss']});
+
+
+/* ---------- cutscenes ---------- */
+(function(){const C=id=>STORY.chapters.find(c=>c.id===id);
+ const add=(id,o)=>{const c=C(id);CUTS[id]={scene:o.scene,intro:sCut(o.scene,o.cast,c.intro,o.ix)};if(c.win&&c.win.length)CUTS[id].win=sCut(o.wscene||o.scene,o.wcast||o.cast,c.win,o.wx);};
+ add('sv1',{scene:'snowtown',cast:[['sylvanus',60,1],['kai',84,1]],ix:{8:[['on','frostcapt',176,-1],['on','mercjob',156,-1],['on','m2',192,-1,'mercjob']],11:[['walk','frostcapt',150]],13:[['walk','sylvanus',100]]},
+  wcast:[['sylvanus',80,1],['kai',104,1]],wx:{0:[['on','frostcapt',170,-1],['run','frostcapt',240]],1:[['shake']],3:[['face','sylvanus',-1]]}});
+ add('sv2',{scene:'dungeon',cast:[['ana',100,-1]],ix:{3:[['fx','sparkle',130,50]],4:[['on','marcus',-10,1],['walk','marcus',50]],7:[['on','orc',20,1],['on','goblin',34,1]],11:[['on','kai',230,-1],['on','sylvanus',246,-1],['walk','kai',150],['walk','sylvanus',170]]},
+  wcast:[['ana',100,-1],['sylvanus',150,-1],['kai',170,-1]],wx:{0:[['on','marcus',40,1],['run','marcus',-40]],2:[['fx','sparkle',100,40],['shake']],3:[['shake']]}});
+ add('sv3',{scene:'hangar',cast:[['ana',70,1],['sylvanus',96,1],['kai',50,1]],ix:{6:[['on','corvallis',150,-1],['fx','sparkle',150,50]],10:[['face','kai',1]]},
+  wcast:[['ana',70,1],['sylvanus',96,1],['kai',50,1],['corvallis',130,-1]],wx:{4:[['walk','corvallis',116]],7:[['shake']]}});
+ add('sv4',{scene:'airdeck',cast:[['ana',70,1],['sylvanus',96,1],['kai',50,1],['corvallis',120,-1]],ix:{0:[['set','dusk',true]],8:[['shake'],['fx','sparkle',150,30]]},
+  wcast:[['ana',70,1],['sylvanus',96,1],['kai',50,1],['corvallis',120,-1],['roy',140,-1]],wx:{0:[['set','dusk',true]],1:[['fx','sparkle',150,30]]}});
+ add('sv5',{scene:'bridge',cast:[['ana',60,1],['sylvanus',84,1],['kai',40,1],['corvallis',20,1],['roy',104,1]],ix:{2:[['on','tidecaller',176,-1],['fx','sparkle',176,50]]},
+  wcast:[['ana',60,1],['sylvanus',84,1],['kai',40,1],['corvallis',104,1],['roy',20,1]],wx:{0:[['on','tidecaller',170,-1],['off','tidecaller',1],['fx','sparkle',170,50]]}});
+ add('sv6',{scene:'bretoon',cast:[['ana',60,1],['sylvanus',84,1],['kai',40,1],['corvallis',20,1],['roy',104,1]],ix:{2:[['shake'],['on','cinderwing',180,-1]]},
+  wcast:[['ana',60,1],['sylvanus',84,1],['kai',40,1],['corvallis',20,1],['roy',104,1]],wx:{0:[['on','cinderwing',180,-1],['down','cinderwing'],['shake']]}});
+ add('sv7',{scene:'airdeck',cast:[['ana',90,1]],ix:{0:[['set','night',true]],1:[['on','marcus',200,-1],['walk','marcus',130]],5:[['set','night',false],['off','marcus',1],['on','sylvanus',60,1],['on','kai',40,1],['on','corvallis',20,1]],6:[['on','marcus',176,-1],['on','orc',196,-1],['on','goblin',160,-1]]},
+  wcast:[['ana',100,1],['sylvanus',70,1],['kai',50,1],['corvallis',30,1],['roy',14,1]],wx:{0:[['on','marcus',150,-1]],2:[['run','marcus',240]]}});
+ add('sv8',{scene:'starvault',cast:[['ana',50,1],['sylvanus',80,1],['kai',30,1],['corvallis',104,1],['roy',14,1]],ix:{1:[['shake'],['on','aquanaut',160,-1],['on','phoenixgod',190,-1],['fx','sparkle',175,30]]},
+  wcast:[['ana',50,1],['sylvanus',80,1],['kai',30,1],['corvallis',104,1],['roy',120,1]],wx:{0:[['fx','sparkle',150,40],['shake']],8:[['scene','campfire'],['on','sylvanus',96,1],['on','kai',60,1],['on','ana',40,1]]}});
+})();
+
 /* ============ Dungeon Crawl mode ============ */
 /* A random maze run: draft a deck, explore a fogged grid, fight random enemy decks, open hidden treasures, survive traps,
    reach the exit to bank your score (or descend a floor and risk it all). Scores go to a local top ten and a shared Hall of Fame. */
@@ -7869,7 +8180,7 @@ async function dlyLoad(){DC.dly='loading';DC.dlyErr=null;render();const d=dayKey
 /* ============ Difficulty smoothing (v0.54) ============ */
 /* Story battles that ran well above the rest of their act in testing get a quiet assist on Easy and Normal.
    Each level: your leader +2 Life and +1 starting gold, the enemy leader -1 Life (never below 3). Hard is untouched. */
-const STORY_ASSIST={"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2};
+const STORY_ASSIST={"sv6":2,"sv8":2,"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2};
 const STORY_ASSIST_EASY={"b9":2,"b11":2};
 function assistLevel(id,d){return d==='hard'?0:(STORY_ASSIST[id]||0)+(d==='easy'?1+(STORY_ASSIST_EASY[id]||0):0);}
 function applyAssist(g,n){if(!n)return;const A=g.players[0],B=g.players[1];if(A.main)A.main.mods.life+=2*n;A.gold+=n;
@@ -7895,6 +8206,9 @@ function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="mar
 {const _dsD=dcSetupHTML;dcSetupHTML=function(){const h=_dsD();const i=h.lastIndexOf('<button class="btn big');return i<0?h+modeDiffBar():h.slice(0,i)+modeDiffBar()+h.slice(i);};}
 {const _scD=storyClick;storyClick=function(a,id){if(a==='mdiff'){setModeDiff(id);render();return true;}return _scD(a,id);};}
 {const _dmD=dcMenuHTML;dcMenuHTML=function(){return _dmD().replace("Your first run each day goes on the daily board.","Your first run each day goes on the daily board and is always played on Normal.");};}
+
+/* rewards for the Saviors campaign */
+if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['tidecaller',2],['cinderwing',3]];
 
 /* ============ Live online matches ============
    The host's device runs the game. The guest's device shows the host's game from the guest's side of the table and sends its moves back.
