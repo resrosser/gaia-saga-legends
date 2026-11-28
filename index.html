@@ -4407,6 +4407,7 @@ function drawSprite(x,X,Y,id,a,now){
  if(w==='rifle'){R(9,wy-1,8,2,'#4a3a2a');R(16,wy-1,1,1,'#1a1a1a');}
  if(w==='spear'){R(11,wy-14-atk*2,1,19,'#c8b890');R(10,wy-17-atk*2,3,3,'#e8f0ff');R(11,wy-18-atk*2,1,1,'#ffffff');}
  if(w==='blackspear'){R(11,wy-14-atk*2,1,19,'#1a1a22');R(10,wy-17-atk*2,3,3,'#3a2a4a');R(11,wy-12,1,1,'#ff3050');R(11,wy-6,1,1,'#ff3050');}
+ if(w==='guitar'){R(9,wy-1,4,4,'#a85a2a');R(10,wy,2,2,'#3a1a0a');R(13,wy-7,1,7,'#3a2a1a');R(12,wy-8,3,1,'#c8a040');}
  if(w==='staff'){R(11,wy-12,1,16,'#6a4a2a');R(10,wy-13,3,2,'#c060ff');}
  if(w==='wrench'){R(11,wy-5,1,6,'#8a8a90');R(10,wy-6,3,2,'#8a8a90');}
  if(w==='psiblade'){R(11,wy-10,1,11,'#f0d8ff');R(12,wy-10,1,11,'#b070ff');R(10,wy,3,1,'#c8d8e8');}
@@ -7515,6 +7516,331 @@ Object.assign(STORY_MUSIC,{en1:['forest','reflect','skirmish'],en2:['throne','la
    7:[['scene','starvault'],['on','endoghost',96,1],['on','avodentnpc',150,-1],['fx','sparkle',150,40]],10:[['fx','sparkle',96,40],['fx','sparkle',150,40]],11:[['scene','vision_past'],['on','endoghost',96,1],['fx','sparkle',96,50]]}});
 })();
 
+/* ============ The Serenity Chronicle, Act One: The Town That Forgot Its Heroes ============ */
+/* Fifteen years after Eden. Unlocks after the Black Hand epilogue (SIDE_GATE). */
+STORY.acts[11]='The Serenity Chronicle, Act One: The Town That Forgot Its Heroes';
+Object.assign(BG_FALLBACK,{bg_serenity_harbour:'bg_bridge',bg_serenity_square:'bg_palace_yard',bg_rin_academy:'bg_palace_hall',bg_serenity_library:'bg_palace_study',bg_serenity_home:'bg_river_house',bg_serenity_mountain:'bg_hills',bg_serenity_lanterns:'bg_durem_streets',bg_serenity_warehouse:'bg_warehouse'});
+
+/* ---------- story cards ---------- */
+sClone('juliette','dinah',{name:'Juliette',sub:'Personality (Grand Elf, Serenity)',cost:5,life:6,combat:2,magic:7,rule:'',flav:'Dinah and Jean\'s daughter. She speaks so quietly that people lean in to hear her. They should be more careful about leaning in.'});
+sClone('negi','tetsuya',{name:'Negi',sub:'Personality (Ninja in training)',cost:4,life:6,combat:5,magic:1,rule:'',flav:'Tetsuya and Sari\'s son. He has fallen off every roof in Serenity at least once. He has never once stayed down.'});
+sClone('kubi','enchanter',{name:'Kubi',type:'personality',sub:'Personality (Enchanter in training)',cost:3,life:4,combat:1,magic:5,flav:'Felix and Hetra\'s son. Top of his class. He will tell you so, with footnotes.'});
+sClone('hairo','musician',{name:'Hairo',type:'personality',sub:'Personality (Wandering musician)',cost:5,life:7,combat:5,magic:4,flav:'He arrived with a guitar, a smile and no last name. He fights the way other people dance.'});
+sClone('severan','necromancer',{name:'Severan Vael, the Black Cantor',type:'personality',sub:'Personality (Archmagister of the Black Choir)',cost:10,life:15,combat:4,magic:9,flav:'Expelled from the finest academy in the world for asking the wrong questions. He has found much better teachers since.'});
+sClone('harrow','pirate',{name:'Captain Mags Harrow',type:'personality',sub:'Personality (Sky Pirate)',cost:4,life:8,combat:4,magic:0,flav:'She has robbed every festival between Dalros and Levasia. This is the first one that fought back.'});
+sClone('brinemaw','naga',{name:'Brinemaw',type:'personality',sub:'Personality (Summoned Sea Beast)',cost:6,life:11,combat:5,magic:3,flav:'Something was singing under the harbour. Brinemaw came up to see what.'});
+sClone('mott','deathknight',{name:'Brother Mott',type:'personality',sub:'Personality (Warden of the Black Choir)',cost:5,life:9,combat:5,magic:2,flav:'He has taken a vow of silence. He keeps it by hitting people instead.'});
+sClone('lark','assassin',{name:'Sister Lark',type:'personality',sub:'Personality (Black Choir Infiltrator)',cost:4,life:6,combat:5,magic:2,flav:'She has been Serenity\'s friendly new librarian for three months. Nobody thought to ask where she came from.'});
+sClone('ilse','banshee',{name:'Cantor Ilse',type:'personality',sub:'Personality (Cantor of the Black Choir)',cost:6,life:9,combat:3,magic:7,flav:'She sings the Hollow Requiem as sweetly as a lullaby. It works the same way: everyone it touches goes still.'});
+sClone('choirsinger','cultist',{name:'Black Choir Chorister',type:'monster',sub:'Monster (Black Choir)',cost:2,life:3,combat:1,magic:3,flav:'Hooded, masked and always in tune.'});
+sClone('choirwarden','deathknight',{name:'Black Choir Warden',type:'monster',sub:'Monster (Black Choir)',cost:4,life:6,combat:4,magic:2,flav:'The Choir\'s guards. They do not sing. They make sure nobody interrupts.'});
+Object.assign(ART_ALIAS,{juliette:'dinah',negi:'ninja',kubi:'enchanter',hairo:'musician',severan:'necromancer',harrow:'pirate',brinemaw:'naga',mott:'deathknight',lark:'assassin',ilse:'banshee',choirsinger:'cultist',choirwarden:'deathknight'});
+Object.assign(SPR,{
+ juliette:{hair:'#2a1a4a',hs:'short',skin:'#f4ecf4',out:'#3a2a5a',acc:'#c0c8ff',leg:'#2a1a3a',eye:'#eef2ff',x:['elf'],sc:.88},
+ negi:{hair:'#1a1a2a',hs:'spiky',skin:'#e8c8a8',out:'#1a2a4a',acc:'#d03030',leg:'#1a1a2a',eye:'#3a2a1a',wpn:'knife',sc:.9},
+ kubi:{hair:(SPR.felix&&SPR.felix.hair)||'#c84a2a',hs:'short',skin:'#f0d4b8',out:'#5a2a8a',acc:'#ffd040',leg:'#3a1a5a',eye:'#3a8a4a',wpn:'staff',sc:.7},
+ hairo:{hair:'#3a3a4a',hs:'long',skin:'#d8b090',out:'#6a3a1a',acc:'#c8a040',leg:'#2a2a2a',eye:'#ffb040',wpn:'guitar'},
+ severan:{hair:'#d8d8e0',hs:'long',skin:'#e8d8c8',out:'#141018',acc:'#a040ff',leg:'#141018',eye:'#ff40a0',wpn:'staff',glow:'#8a40ff',sc:1.15},
+ harrow:{hair:'#8a2a1a',hs:'long',skin:'#d8a880',out:'#3a2a5a',acc:'#ffd040',leg:'#2a1a1a',eye:'#2a2a2a',wpn:'gun',x:['cap']},
+ brinemaw:{hair:'#1a4a4a',hs:'bald',skin:'#2a7a8a',out:'#1a5a6a',acc:'#60c0c0',leg:'#1a4a4a',eye:'#ffff60',x:['horns'],sc:1.8},
+ mott:{hair:'#1a1a1a',hs:'short',skin:'#c8b0a0',out:'#18141c',acc:'#6a3a8a',leg:'#18141c',eye:'#ffffff',wpn:'greatsword',x:['hood'],sc:1.2},
+ lark:{hair:'#3a2a2a',hs:'long',skin:'#e0c0a8',out:'#18141c',acc:'#a040ff',leg:'#18141c',eye:'#ffffff',wpn:'knife',x:['hood'],sc:.92},
+ ilse:{hair:'#f0f0f8',hs:'long',skin:'#f0e4e8',out:'#18141c',acc:'#c060ff',leg:'#18141c',eye:'#ff60c0',glow:'#a040ff'},
+ choirsinger:{hair:'#1a1a1a',hs:'short',skin:'#c8b8b0',out:'#18141c',acc:'#a040ff',leg:'#18141c',eye:'#ffffff',x:['hood']},
+});
+
+/* ---------- decks ---------- */
+const scOk=L=>L.filter(id=>CARDS[id]);
+const SC_KIDS=scOk(['mage','pettymage','enchanter','enchanter','illusionist','fighter','hunter','performer','musician','adventurer','swordsman','martialartist','doctor','engineer','fireburst','iceblast','healingtouch','aero','sleep','hastespell','katana','longbow','soulgem','parry','tumble','swiftstrike','quickdraw']);
+const SC_D1=['negi','kubi',...SC_KIDS];
+const SC_D2=['juliette','negi','kubi',...SC_KIDS];
+const SC_D3=['juliette','kubi',...SC_KIDS];
+const SC_D4=['juliette','kubi','tally','terran',...SC_KIDS];
+const SC_D5=['negi','kubi',...SC_KIDS];
+const SC_D6=['tetsuya','sari','juliette',...SC_KIDS];
+const SC_D7=['hetra','negi','juliette',...SC_KIDS];
+const SC_D8=['hairo','negi','kubi',...SC_KIDS];
+const SC_PIRATES=scOk(['pirate','pirate','pirate','bandit','bandit','thiefm','gangthug','gangthug','grenadier','gunslinger','musketeer','pistol','blunderbuss','fraggrenade','quickdraw','haymaker','tumble','parry']);
+const SC_SEA=scOk(['merfolk','merfolk','merfolk','naga','naga','waterelem','waterelem','crawler','crawler','creamslime','anchorbat','anchorbat','tsunami','iceblast','choke','entangle','iceshield','gale']);
+const SC_DUEL=scOk(['musician','musician','performer','performer','martialartist','martialartist','fighter','bladedancer','fullorchestra','swiftstrike','swiftstrike','tumble','parry','perfectparry','battlefocus','hastespell','sleep','aero']);
+const SC_CHOIR=scOk(['choirsinger','choirsinger','choirsinger','choirsinger','choirwarden','choirwarden','cultist','cultist','cultist','shade','banshee','wraith','necromancer','darkness','fear','fear','curse','weaken','sleep','psychosis','tendrils']);
+const SC_CHOIR2=scOk([...SC_CHOIR,'deathknight','nightmare','phantasm','ghast','choirwarden']);
+
+/* ---------- battle rules ---------- */
+async function scDrain(id){if(!G||G.over)return;const A=G.players[0];const u=units(A).find(x=>x.card.id===id&&alive(x));if(!u||u.drained)return;const s=st(u);
+ u.drained=1;u.mods.combat=(u.mods.combat||0)-Math.min(3,Math.max(0,s.combat-1));u.mods.magic=(u.mods.magic||0)-Math.min(5,Math.max(0,s.magic));
+ SFX.magic&&SFX.magic();log(`The Hollow Requiem pulls the power out of ${nm(u)}. ${nm(u)} is drained!`);render();}
+{const _rtsS=rulesTurnStart;rulesTurnStart=async function(pi){
+ const r=await _rtsS(pi);if(!G||G.over||pi!==0)return r;const R=G.rules||{};const A=G.players[0];const c=UI.story&&STORY.chapters[UI.story.i];
+ if(R.drainT&&c&&c.drainWho&&G.turnNo>=R.drainT&&!G.drainDone){G.drainDone=1;await beatOnce('drain');await scDrain(c.drainWho);}
+ if(R.joinT&&c&&c.joinWho&&G.turnNo>=R.joinT&&!G.joinDone){G.joinDone=1;await beatOnce('join');sFront(A,c.joinWho);render();}
+ if(R.flare&&G.turnNo>=R.flare&&!G.flareDone){const m=A.main;if(m&&alive(m)){G.flareDone=1;await beatOnce('flare');m.mods.magic=(m.mods.magic||0)+2;m.mods.combat=(m.mods.combat||0)+1;log('Juliette\'s eyes blaze silver. +2 Magic, +1 Combat.');render();}}
+ return r;};}
+
+/* ---------- chapters ---------- */
+STORY.chapters.push(
+{id:'sc1',act:11,sideStart:true,label:'Chapter 1',icon:'juliette',bg:'bg_serenity_harbour',rules:['story'],title:'The Lantern Festival',place:'The harbour of Serenity',foeName:'Captain Mags Harrow\'s sky pirates',fa:'bhs',fb:'sav',
+ mainA:'juliette',deckA:SC_D1,mainB:'harrow',deckB:SC_PIRATES,setup:g=>{sFront(g.players[0],'negi');sFront(g.players[0],'kubi');const m=g.players[1].main;if(m)m.mods.life+=3;g.players[1].gold+=1;},
+ turnBeats:{5:'quiet'},
+ beats:{quiet:{title:'JULIETTE',lines:[['negi','Jules! You can do the thing! The light thing!',{name:'Negi'}],['juliette','...I don\'t do the thing. Not in front of people.',{name:'Juliette'}]]}},
+ reward:'The festival is saved. Somebody was watching who came running.',
+ intro:[
+  [N_,"Fifteen years after the war ended in Eden, a small town grew up on a green island halfway between Dalros and Levasia. Its founders wanted a quiet place. They called it Serenity.",{place:'The harbour of Serenity',bg:'bg_serenity_harbour',music:'city'}],
+  [N_,"In the middle of the town square stand eight bronze statues. Every child in Serenity has climbed them. Hardly any of them know who they are."],
+  ['kubi',"The lanterns need a lift charm, a glow charm and a stay-put charm. In that order. I wrote it on a card.",{name:'Kubi'}],
+  ['negi',"Cards are for people who can't remember things. Watch this. Ninja lantern placement!",{name:'Negi'}],
+  [N_,"Negi leapt from the roof of the fishmonger's, missed the pole, missed the second pole, and landed in a barrel of mackerel."],
+  ['juliette',"...Are you hurt?",{name:'Juliette'}],
+  ['negi',"Only my pride. And my ninja trousers. And possibly a fish.",{name:'Negi'}],
+  ['felix',"Kids. Have any of you seen the festival pies? They were here a minute ago.",{name:'Felix'}],
+  ['kubi',"Dad, you're holding one. You're eating it.",{name:'Kubi'}],
+  ['felix',"...Huh.",{name:'Felix'}],
+  [N_,"A shadow fell across the harbour. A patched airship with a grinning skull on its balloon dropped anchor right over the festival chests.",{music:'tension'}],
+  ['harrow',"Good evening, Serenity! Sky Captain Mags Harrow, at your service! Hand over the festival money and nobody has to be inconvenienced!",{name:'Captain Mags Harrow'}],
+  ['kubi',"Dad's at the far dock. Mum's at the academy. Nobody's here but us.",{name:'Kubi'}],
+  ['negi',"Then it's us. Ninja festival defence!",{name:'Negi'}]],
+ win:[
+  ['harrow',"Up the ropes! Up! Nobody told me this town had children who bite!",{name:'Captain Mags Harrow'}],
+  [N_,"The pirate ship lurched away into the clouds. Felix came pounding down the dock a moment too late, still holding half a pie.",{music:'celebration'}],
+  ['felix',"Are you all right? All three of you? Show me your hands.",{name:'Felix'}],
+  ['kubi',"We're fine, Dad. We won. Didn't you see?",{name:'Kubi'}],
+  ['felix',"...I saw.",{name:'Felix'}],
+  [N_,"Juliette found a scrap of paper on the dock where the pirate captain had stood. One line, in elegant handwriting: Make noise. See who comes running."],
+  ['juliette',"Negi. I think someone paid them to come here.",{name:'Juliette'}],
+  ['negi',"Who pays pirates to lose?",{name:'Negi'}],
+  ['juliette',"Someone who wanted to watch.",{name:'Juliette'}]]},
+
+{id:'sc2',act:11,seamless:true,label:'Chapter 2',icon:'hairo',bg:'bg_serenity_square',rules:['story'],title:'The Wanderer\'s Song',place:'The statues in the town square',foeName:'Brinemaw',fa:'bhs',fb:'mu',
+ mainA:'hairo',deckA:SC_D2,mainB:'brinemaw',deckB:SC_SEA,setup:g=>{sFront(g.players[0],'juliette');sFront(g.players[0],'negi');sFront(g.players[1],'naga');const m=g.players[1].main;if(m)m.mods.life+=3;g.players[1].gold+=1;},
+ turnBeats:{4:'tune'},
+ beats:{tune:{title:'THE SONG',lines:[['hairo','Everything has a rhythm. Even a sea monster. Especially a sea monster. Listen.',{name:'Hairo'}],['negi','I hear screaming. Mostly mine.',{name:'Negi'}]]}},
+ reward:'Hairo stays in Serenity. Tally and Terran would like to see his paperwork.',
+ intro:[
+  [N_,"The next evening, someone was playing music under the statues. Not festival music. Something slow and strange, like a song half remembered.",{place:'The town square',bg:'bg_serenity_square',music:'reflect'}],
+  [N_,"He was young, barely more than twenty, with a battered guitar and travelling clothes worn thin at the elbows. He played with his eyes closed."],
+  ['negi',"Who's that? I've never seen him before. I've seen everyone before.",{name:'Negi'}],
+  ['kubi',"Ferry came in at noon. He wasn't on it. I checked.",{name:'Kubi'}],
+  [N_,"Juliette did something nobody had seen her do in years. She walked straight up to a stranger and sat down to listen."],
+  ['hairo',"You like it? It's about a little bird who flew away from a very big choir.",{name:'Hairo'}],
+  ['juliette',"Why did it fly away?",{name:'Juliette'}],
+  ['hairo',"It didn't like the song they were teaching it.",{name:'Hairo'}],
+  [N_,"Down at the harbour, the water began to hum. Then it began to climb.",{music:'tension'}],
+  ['negi',"Um. The sea is coming up the stairs. Is the sea allowed on the stairs?",{name:'Negi'}],
+  ['hairo',"Something's singing down there. Something that shouldn't be. Stay behind me, kids.",{name:'Hairo'}],
+  ['juliette',"We're not kids. Well. Kubi is.",{name:'Juliette'}],
+  ['kubi',"I'm eleven and three quarters!",{name:'Kubi'}]],
+ win:[
+  [N_,"Hairo played one long, low chord, and the great sea beast simply stopped, as if it had remembered somewhere else it needed to be. It slid back into the harbour and was gone.",{music:'journey'}],
+  ['negi',"That was the coolest thing I have ever seen. Teach me. Teach me right now.",{name:'Negi'}],
+  ['hairo',"Hairo. Nice to meet you too.",{name:'Hairo'}],
+  ['tally',"Halt. You are performing music without a licence.",{name:'Officer Tally'}],
+  ['terran',"Also, you have defeated a sea monster without a licence.",{name:'Officer Terran'}],
+  ['hairo',"Is there a licence for that?",{name:'Hairo'}],
+  ['terran',"...We will check.",{name:'Officer Terran'}],
+  [N_,"Juliette looked back at the harbour. Under the water, very faintly, she was sure she could still hear someone singing."]]},
+
+{id:'sc3',act:11,seamless:true,label:'Chapter 3',icon:'kubi',bg:'bg_rin_academy',rules:['story'],title:'First Day of Class',place:'The Rin Academy of Magic',foeName:'Hairo',fa:'bhs',fb:'sav',
+ mainA:'negi',deckA:SC_D3,mainB:'hairo',deckB:SC_DUEL,
+ setup:g=>{sFront(g.players[0],'juliette');const m=g.players[1].main;if(m)m.mods.life+=1;
+  g.goal={cantKill:1,cantKillText:'Hairo slips aside, laughing. You haven\'t landed a real hit yet.',lowWin:'Hairo laughs and sets his guitar down. "Okay. Okay! You pass."'};g.endOnMain=1;},
+ turnBeats:{6:'listen'},
+ beats:{listen:{title:'LESSON ONE',lines:[['hairo','You\'re all fighting like you\'re trying to be loud. Try fighting like you\'re trying to be heard.',{name:'Hairo'}],['negi','That makes no sense! ...Wait. Maybe some sense.',{name:'Negi'}]]}},
+ reward:'Hairo is hired. The kids have a new teacher, whether they like it or not.',
+ intro:[
+  [N_,"The Rin Academy of Magic had moved to Serenity ten years ago. Its headmistress had never once let a stranger teach there.",{place:'The Rin Academy of Magic',bg:'bg_rin_academy',music:'workshop'}],
+  ['hetra',"You have no papers. No school. No family name. And you stopped a sea beast with a guitar.",{name:'Hetra'}],
+  ['hairo',"I also do weddings.",{name:'Hairo'}],
+  ['hetra',"You play like someone who learned in a place he hated. I know that sound. I grew up in one.",{name:'Hetra'}],
+  ['hetra',"Music and movement, first years and second years. Don't make me regret this.",{name:'Hetra'}],
+  [N_,"Across the hall, in Advanced Enchanting, Kubi's lantern charm exploded and blew the windows out."],
+  ['kubi',"That was supposed to happen! That was... a controlled demonstration of what not to do!",{name:'Kubi'}],
+  ['hetra',"Kubi.",{name:'Hetra'}],
+  ['kubi',"Yes, Mum. Headmistress. Mum.",{name:'Kubi'}],
+  [N_,"In the training yard, Hairo's first lesson was simple. Land one real hit on him. Anyone. Anything.",{music:'journey'}],
+  ['negi',"Easy. I'm a ninja.",{name:'Negi'}],
+  ['hairo',"Great. Ninjas are my favourite. They always think it's easy."]],
+ win:[
+  ['hairo',"Not bad. Not bad at all. Negi, you fall over a lot, but you get up angrier every time. That's a skill.",{name:'Hairo'}],
+  ['negi',"I didn't fall. I tactically lay down.",{name:'Negi'}],
+  [N_,"Hairo crouched beside Juliette, who had not cast a single spell.",{music:'reflect'}],
+  ['hairo',"You're holding back. A lot. Why?",{name:'Hairo'}],
+  ['juliette',"...Because when I don't, things break.",{name:'Juliette'}],
+  ['hairo',"Then we'll learn how to be loud without breaking things. That's what music is for.",{name:'Hairo'}],
+  [N_,"From her window, Hetra watched them. She was thinking about how quickly he had found the one thing Juliette never told anyone."]]},
+
+{id:'sc4',act:11,seamless:true,label:'Chapter 4',icon:'tally',bg:'bg_serenity_warehouse',rules:['story'],title:'Officers Tally and Terran',place:'The old net warehouse by the docks',foeName:'Brother Mott and the masked singers',fa:'bhs',fb:'mu',
+ mainA:'negi',deckA:SC_D4,mainB:'mott',deckB:SC_CHOIR,setup:g=>{sFront(g.players[0],'tally');sFront(g.players[0],'terran');sFront(g.players[1],'choirwarden');const m=g.players[1].main;if(m)m.mods.life+=4;g.players[1].gold+=1;},
+ turnBeats:{5:'jam'},
+ beats:{jam:{title:'OFFICERS',lines:[['terran','Tally. These ones are singing. I do not feel anything.',{name:'Officer Terran'}],['tally','Ether has no effect on us. That is a fact. Also a fact: they are very off key.',{name:'Officer Tally'}]]}},
+ reward:'The thieves are driven off. One name on the plaques was left behind on purpose.',
+ intro:[
+  [N_,"In the morning, the town woke to find the brass plaques pried off every one of the eight statues. Only the names had been taken. The statues were left standing.",{place:'The town square',bg:'bg_serenity_square',music:'intrigue'}],
+  ['tally',"This is a crime scene. Civilians will remain behind the line.",{name:'Officer Tally'}],
+  ['negi',"We're not civilians. We're... deputies.",{name:'Negi'}],
+  ['terran',"You are not deputies.",{name:'Officer Terran'}],
+  ['negi',"Junior deputies.",{name:'Negi'}],
+  ['terran',"...Tally, is that a real rank?",{name:'Officer Terran'}],
+  ['tally',"No. But they are faster than us at climbing.",{name:'Officer Tally'}],
+  [N_,"Scratches on the cobbles led down to the old net warehouse by the docks. Inside, by the light of black candles, people in hooded robes and white masks were singing very softly.",{place:'The old net warehouse',bg:'bg_serenity_warehouse',music:'omen'}],
+  ['mott',"...",{name:'Brother Mott'}],
+  ['kubi',"He's not saying anything.",{name:'Kubi'}],
+  ['tally',"Brother Mott has taken a vow of silence. He was wanted in Bretoon for assault. Also, for silence.",{name:'Officer Tally'}],
+  ['terran',"Junior deputies. Please stand behind us.",{name:'Officer Terran'}]],
+ win:[
+  [N_,"Brother Mott smashed a black candle on the floor. Smoke filled the warehouse. When it cleared, the singers were gone.",{music:'omen'}],
+  [N_,"They had left the stolen plaques behind, in a neat pile. Every name had been scratched out except one."],
+  ['juliette',"'Seffroth.' Why only his?",{name:'Juliette'}],
+  ['tally',"Mister Seffroth lives alone by the lighthouse. He does not come to town. He does not talk about the statues.",{name:'Officer Tally'}],
+  ['kubi',"Nobody's parents talk about the statues. Have you noticed? Not once. Ever.",{name:'Kubi'}],
+  ['terran',"We recommend that you inform your parents.",{name:'Officer Terran'}],
+  ['negi',"They won't tell us anything. They never do.",{name:'Negi'}],
+  ['terran',"...Then we recommend that you ask anyway. That is what Tally did for me, when I could not remember who I was.",{name:'Officer Terran'}]]},
+
+{id:'sc5',act:11,seamless:true,label:'Chapter 5',icon:'juliette',bg:'bg_serenity_library',rules:['story','flare:5'],title:'What the Statues Don\'t Say',place:'The Serenity library',foeName:'Sister Lark',fa:'bhs',fb:'mu',
+ mainA:'juliette',deckA:SC_D5,mainB:'lark',deckB:SC_CHOIR,setup:g=>{sFront(g.players[0],'negi');const m=g.players[1].main;if(m)m.mods.life+=2;},
+ beats:{flare:{title:'SILVER',lines:[['lark','Let go of the book, little elf, before you get hurt.',{name:'Sister Lark'}],['juliette','...No.',{name:'Juliette'}]]}},
+ reward:'The Chronicle is saved. Juliette\'s light is out in the open now.',
+ intro:[
+  [N_,"That night, each of them tried.",{place:'Three houses in Serenity',bg:'bg_serenity_home',music:'reflect'}],
+  ['juliette',"Mama. Who are the people in the statues?",{name:'Juliette'}],
+  ['dinahs',"...Old friends of the town, little star. Eat your soup.",{name:'Dinah'}],
+  ['jean',"Very old. Very boring. Have I told you about the new trade agreement with Bretoon?",{name:'Jean'}],
+  ['negi',"Dad. Why don't you ever look at the statue with the ninja?",{name:'Negi'}],
+  ['tetsuya',"Because the man in that statue isn't me anymore. Eat your rice.",{name:'Tetsuya'}],
+  ['kubi',"Mum, I've been researching the founding of Serenity for a history assignment, and...",{name:'Kubi'}],
+  ['hetra',"Homework, Kubi. Bed.",{name:'Hetra'}],
+  [N_,"In the morning they met at the library. There was a book there that every child in Serenity knew about: a thick leather volume in a locked glass case, which nobody was allowed to read.",{place:'The Serenity library',bg:'bg_serenity_library',music:'hideout'}],
+  ['arlenia',"No. Not today, not tomorrow. The Chronicle stays in its case.",{name:'Arlenia'}],
+  ['juliette',"Lady Arlenia, please. Is it about our parents?",{name:'Juliette'}],
+  ['arlenia',"It is about people who paid a great deal to be left alone. Go home.",{name:'Arlenia'}],
+  [N_,"The moment Arlenia turned her back, the new librarian smashed the glass case, seized the Chronicle and ran.",{music:'tension'}],
+  ['lark',"Thank you, children. Three months of shelving books, and all it took was someone to make her turn around.",{name:'Sister Lark'}]],
+ win:[
+  [N_,"Juliette's eyes blazed silver. Every window in the reading room shattered outward at once, and Sister Lark was thrown into the stacks. The Chronicle landed at Juliette's feet.",{music:'omen'}],
+  ['lark',"Silver eyes. Oh. Oh, the Cantor is going to love you.",{name:'Sister Lark'}],
+  [N_,"Lark dived out through the broken window and was gone."],
+  ['negi',"Jules. Jules! You broke the whole library!",{name:'Negi'}],
+  ['juliette',"I didn't mean to. I didn't mean to.",{name:'Juliette'}],
+  [N_,"Arlenia picked up the Chronicle very gently, as if it might be hurt. Then she looked at Juliette for a long moment.",{music:'reflect'}],
+  ['arlenia',"You have your mother's light. Be careful with it. The world notices that kind of light.",{name:'Arlenia'}],
+  ['juliette',"Will you let us read it now?",{name:'Juliette'}],
+  ['arlenia',"...Not yet. But I think it will be soon. I think that is exactly what I have been afraid of.",{name:'Arlenia'}]]},
+
+{id:'sc6',act:11,seamless:true,label:'Chapter 6',icon:'negi',bg:'bg_serenity_mountain',rules:['story','drainT:3'],drainWho:'tetsuya',title:'Negi\'s Mountain',place:'The mountain above Serenity',foeName:'Cantor Ilse',fa:'bhs',fb:'mu',
+ mainA:'negi',deckA:SC_D6,mainB:'ilse',deckB:SC_CHOIR,
+ setup:g=>{sFront(g.players[0],'tetsuya');sFront(g.players[0],'sari');
+  g.goal={protect:'tetsuya',protectLose:'Tetsuya falls. The Choir carries him away.',holdUntil:10,holdWin:'Hairo and the officers come running up the mountain path. The Choir scatters.'};},
+ beats:{drain:{title:'THE REQUIEM',lines:[['ilse','Hush now, ninja. Hush. Give us what you are.',{name:'Cantor Ilse'}],['negi','Dad? Dad! What\'s wrong with him?',{name:'Negi'}],['sari','Goat-man? Goat-man, get up. That\'s not funny.',{name:'Sari'}]]}},
+ reward:'Tetsuya is alive. His power is gone.',
+ intro:[
+  [N_,"Every ninja trial in Tetsuya's old order began the same way: a climb to the top of a mountain, before dawn, with no lantern.",{place:'The mountain above Serenity',bg:'bg_serenity_mountain',music:'forest'}],
+  ['negi',"Dad. Dad. Why is Mum here?",{name:'Negi'}],
+  ['sari',"I brought snacks! Ninjas need snacks! I brought the good snacks and the bad snacks.",{name:'Sari'}],
+  ['tetsuya',"Your mother goes where she likes. That's the first lesson.",{name:'Tetsuya'}],
+  ['negi',"Dad. The statue. The one with the ninja. That's you, isn't it?",{name:'Negi'}],
+  ['tetsuya',"...It was. A long time ago. I did things then I don't want you to ever need to do.",{name:'Tetsuya'}],
+  ['negi',"What if I need to?",{name:'Negi'}],
+  ['tetsuya',"Then I'll have failed you. Climb.",{name:'Tetsuya'}],
+  [N_,"Near the summit, the wind stopped. Somewhere on the ridge, a woman was singing, soft and sweet as a lullaby.",{music:'dread'}],
+  ['ilse',"Tetsuya of the Black Hand. We have waited such a long time to hear you.",{name:'Cantor Ilse'}],
+  ['tetsuya',"Negi. Take your mother and run.",{name:'Tetsuya'}],
+  ['negi',"No.",{name:'Negi'}]],
+ win:[
+  ['ilse',"One. One is enough for today. The rest will come.",{name:'Cantor Ilse'}],
+  [N_,"The singers melted into the morning mist. Tetsuya lay in the snow, breathing, but when he tried to stand his legs would not hold him.",{music:'lament'}],
+  ['tetsuya',"It's gone. Whatever I had. It's just... gone.",{name:'Tetsuya'}],
+  ['sari',"Goat-man is very tired. Negi, carry Goat-man. I will carry the snacks.",{name:'Sari'}],
+  [N_,"Hairo reached the ridge as Negi lifted his father onto his back. He heard the last notes of the song still hanging in the cold air, and his face went white."],
+  ['juliette',"Hairo? You know that song.",{name:'Juliette'}],
+  ['hairo',"...Everybody knows a lullaby.",{name:'Hairo'}],
+  [N_,"Negi carried his father all the way down the mountain. He did not fall once."]]},
+
+{id:'sc7',act:11,seamless:true,label:'Chapter 7',icon:'hetra',bg:'bg_rin_academy',rules:['story','drainT:7'],drainWho:'hetra',title:'Silence at the Academy',place:'The Rin Academy of Magic, at night',foeName:'Cantor Ilse and Brother Mott',fa:'bhs',fb:'mu',
+ mainA:'kubi',deckA:SC_D7,mainB:'ilse',deckB:SC_CHOIR2,
+ setup:g=>{sFront(g.players[0],'hetra');sFront(g.players[1],'mott');const m=g.players[1].main;if(m)m.mods.life+=2;
+  g.goal={holdUntil:12,holdWin:'The academy bells ring out over Serenity. The Choir cannot sing over them.'};},
+ beats:{drain:{title:'MUM',lines:[['hetra','Kubi! Get behind me! Get behind...',{name:'Hetra'}],['kubi','Mum? MUM!',{name:'Kubi'}],['kubi','...Okay. Okay. Lift charm, glow charm, stay-put charm. In that order.',{name:'Kubi'}]]}},
+ reward:'The academy stands. Hetra does not.',
+ intro:[
+  [N_,"That night, the grown-ups held a meeting in the back room of the harbourmaster's office. The children were not invited. The children listened through the floor.",{place:'The harbourmaster\'s office',bg:'bg_serenity_home',music:'tension'}],
+  ['hetra',"It's the Choir. Fifteen years, and they've come back. Tetsuya can't stand. He can't even light a candle.",{name:'Hetra'}],
+  ['jean',"Then we leave. Tonight. All of us, and the children.",{name:'Jean'}],
+  ['felix',"We built this place so we'd never have to run again.",{name:'Felix'}],
+  [N_,"The door opened. A thin elf with wild white hair and burn scars on his hands stood in the rain."],
+  ['seffroth',"They scratched out every name but mine. I thought someone should come.",{name:'Seffroth'}],
+  [N_,"Arlenia stood up without a word, walked past him, and went out into the rain."],
+  ['seffroth',"...Still, then.",{name:'Seffroth'}],
+  [N_,"An hour later, the academy bells began to toll on their own. The Choir had come for the headmistress.",{place:'The Rin Academy of Magic, at night',bg:'bg_rin_academy',music:'dread'}],
+  ['hetra',"Kubi, go home. Now.",{name:'Hetra'}],
+  ['kubi',"No. This is my school too.",{name:'Kubi'}]],
+ win:[
+  [N_,"Kubi had enchanted every bell in the tower to ring at once. The Requiem could not be heard over them, and the Choir fled into the dark.",{music:'lament'}],
+  [N_,"Hetra lay on the academy steps. She was awake. She was looking at her own hands as if they belonged to someone else."],
+  ['hetra',"I can't feel it. Thirty years of magic, Kubi. I can't feel any of it.",{name:'Hetra'}],
+  ['felix',"Hetra. Hetra, I'm here. I'm here.",{name:'Felix'}],
+  ['felix',"Kubi. You held them off. On your own.",{name:'Felix'}],
+  ['kubi',"I wasn't on my own. I had the bells.",{name:'Kubi'}],
+  [N_,"Hairo arrived last, soaked to the skin, out of breath."],
+  ['hairo',"I was chasing one of the singers. Lost him by the cliffs. I'm sorry. I'm so sorry.",{name:'Hairo'}],
+  [N_,"Juliette looked at his boots. They were dry. It had been raining all night."]]},
+
+{id:'sc8',act:11,seamless:true,label:'Chapter 8',icon:'severan',bg:'bg_serenity_square',rules:['story'],title:'The Black Cantor',place:'The town square of Serenity',foeName:'Severan Vael, the Black Cantor',fa:'bhs',fb:'mu',
+ mainA:'juliette',deckA:SC_D8,mainB:'severan',deckB:SC_CHOIR2,
+ setup:g=>{sFront(g.players[0],'hairo');sFront(g.players[0],'negi');sFront(g.players[1],'choirwarden');sFront(g.players[1],'choirwarden');const m=g.players[1].main;if(m)m.mods.life+=6;g.players[1].gold+=2;
+  g.goal={cantKill:1,cantKillText:'The blow stops a finger\'s width from Severan, held in the air by a single note.',lowWin:'Severan laughs, bows, and walks up into the air as if it were a staircase.'};g.endOnMain=1;},
+ turnBeats:{6:'statues'},
+ beats:{statues:{title:'THE STATUES',lines:[['severan','Look at them. Bronze and pigeons. Your parents broke my master\'s vessel, and this is how they hid from me? Behind children?',{name:'Severan Vael'}],['juliette','Don\'t talk about them.',{name:'Juliette'}],['severan','Oh, she speaks! And with those eyes, too.',{name:'Severan Vael'}]]}},
+ reward:'Act One complete: the Black Cantor has come to Serenity.',
+ intro:[
+  [N_,"At noon the next day, every bell in Serenity rang at once. The whole town came running into the square. Nobody had rung them.",{place:'The town square',bg:'bg_serenity_square',music:'omen'}],
+  [N_,"A man stood on the base of the tallest statue. He wore black robes stitched with silver music, and his voice reached every corner of the square without his raising it."],
+  ['severan',"Good people of Serenity! I am Severan Vael, Archmagister of the Black Choir. I would like to tell you a story about your statues.",{name:'Severan Vael'}],
+  ['severan',"Fifteen years ago, the people in these statues destroyed the vessel of a god. My god. Marr was very nearly free, and they broke him, and then they ran away to a little island to grow vegetables.",{name:'Severan Vael'}],
+  ['severan',"I have come to collect what they owe. All of it. Every last drop.",{name:'Severan Vael'}],
+  [N_,"He sang one note. Down the line, the bronze faces of the statues cracked from brow to chin."],
+  ['felix',"Get away from my town.",{name:'Felix'}],
+  ['severan',"Ah. The harbourmaster. Not yet, Felix. You are dessert.",{name:'Severan Vael'}],
+  [N_,"A wall of sound swept the adults off their feet. When the dust settled, only four people were still standing between Severan and the crowd."],
+  ['negi',"It's us again.",{name:'Negi'}],
+  ['hairo',"Yeah. It usually is.",{name:'Hairo'}],
+  ['juliette',"...Then let's be loud."]],
+ win:[
+  ['severan',"Wonderful. Truly. I came to see what the Black Hand had left behind, and it is so much better than I hoped.",{name:'Severan Vael'}],
+  [N_,"Then he turned, and for the first time he looked straight at Hairo.",{music:'dread'}],
+  ['severan',"Hello, little bird. Did you think we wouldn't hear you singing, all the way over here?",{name:'Severan Vael'}],
+  [N_,"Severan bowed, stepped up onto the air as if it were a staircase, and walked away into the sky. The Choir's black airship swallowed him and was gone.",{music:'remembrance'}],
+  ['juliette',"Hairo. How does he know you?",{name:'Juliette'}],
+  ['hairo',"...I'll tell you. I swear I will. Not yet.",{name:'Hairo'}],
+  ['negi',"Everybody keeps saying 'not yet.' When is 'yet'?",{name:'Negi'}],
+  [N_,"Across the square, Seffroth stood alone, staring at the crack in his own bronze face. Arlenia stood on the far side of the crowd, staring at him. Neither of them moved."],
+  [N_,"In the library, under a borrowed lamp, Arlenia unlocked the glass case for the first time in eight years. The Black Hand's story was about to be told again. Whether its heroes liked it or not."]]}
+);
+
+/* ---------- music: [intro, win, battle] ---------- */
+Object.assign(STORY_MUSIC,{sc1:['city','celebration','skirmish'],sc2:['reflect','journey','clash'],sc3:['workshop','reflect','duel'],sc4:['intrigue','omen','steamwork'],
+ sc5:['reflect','reflect','skirmish'],sc6:['forest','lament','dread'],sc7:['tension','lament','colossus'],sc8:['omen','remembrance','boss']});
+
+/* ---------- cutscenes ---------- */
+(function(){const C=id=>STORY.chapters.find(c=>c.id===id);
+ const add=(id,o)=>{const c=C(id);CUTS[id]={scene:o.scene,intro:sCut(o.scene,o.cast,c.intro,o.ix)};if(c.win&&c.win.length)CUTS[id].win=sCut(o.wscene||o.scene,o.wcast||o.cast,c.win,o.wx);};
+ add('sc1',{scene:'courtyard',cast:[],ix:{2:[['scene','skydock'],['on','kubi',60,1],['on','juliette',90,1],['on','negi',140,-1]],4:[['run','negi',120],['shake'],['down','negi']],6:[['up','negi']],7:[['on','felix',230,-1],['walk','felix',170]],10:[['fx','smoke',150,30],['shake']],11:[['on','harrow',230,-1],['walk','harrow',180],['on','p1',250,-1,'merc'],['walk','p1',200]]},
+  wscene:'skydock',wcast:[['kubi',60,1],['juliette',90,1],['negi',120,1]],wx:{0:[['on','harrow',180,-1],['run','harrow',260]],1:[['on','felix',260,-1],['run','felix',150]],5:[['fx','sparkle',140,80]]}});
+ add('sc2',{scene:'courtyard',cast:[['hairo',100,-1]],ix:{2:[['on','negi',20,1],['on','kubi',40,1]],4:[['on','juliette',30,1],['walk','juliette',80]],8:[['scene','skydock'],['on','hairo',100,1],['on','juliette',70,1],['on','negi',50,1],['on','kubi',30,1],['shake']],10:[['on','brinemaw',230,-1],['walk','brinemaw',170],['shake']]},
+  wscene:'skydock',wcast:[['hairo',110,1],['juliette',80,1],['negi',60,1],['kubi',40,1]],wx:{0:[['on','brinemaw',170,-1],['fx','sparkle',150,50],['off','brinemaw',1]],3:[['on','tally',-20,1],['on','terran',-40,1],['walk','tally',20],['walk','terran',0]],7:[['face','juliette',1]]}});
+ add('sc3',{scene:'hall',cast:[['hetra',70,1],['hairo',130,-1]],ix:{5:[['scene','study'],['on','kubi',96,1],['fx','boom',130,50],['shake']],7:[['on','hetra',230,-1],['walk','hetra',150]],9:[['scene','courtyard'],['on','hairo',140,-1],['on','negi',60,1],['on','juliette',30,1],['on','kubi',90,1]]},
+  wscene:'courtyard',wcast:[['hairo',120,-1],['negi',70,1],['juliette',40,1],['kubi',90,1]],wx:{2:[['walk','hairo',60]],6:[['on','hetra',200,-1]]}});
+ add('sc4',{scene:'courtyard',cast:[['tally',120,-1],['terran',150,-1],['negi',60,1],['juliette',30,1],['kubi',80,1]],ix:{7:[['scene','warehouse'],['on','tally',50,1],['on','terran',70,1],['on','negi',30,1],['on','juliette',10,1],['on','kubi',-6,1],['on','mott',160,-1],['on','s1',140,-1,'choirsinger'],['on','s2',180,-1,'choirsinger']]},
+  wscene:'warehouse',wcast:[['tally',50,1],['terran',70,1],['negi',90,1],['juliette',110,1],['kubi',130,1]],wx:{0:[['on','mott',170,-1],['fx','smoke',170,70],['hide','mott']],1:[['fx','sparkle',150,90]]}});
+ add('sc5',{scene:'estate',cast:[['juliette',96,1],['dinahs',60,1],['jean',130,-1]],ix:{4:[['scene','cottage'],['on','negi',80,1],['on','tetsuya',120,-1]],7:[['scene','study'],['on','kubi',80,1],['on','hetra',120,-1]],9:[['scene','study'],['on','arlenia',140,-1],['on','juliette',70,1],['on','negi',40,1],['on','kubi',90,1]],12:[['face','arlenia',1],['on','lark',170,-1],['fx','boom',160,60],['run','lark',260]]},
+  wscene:'study',wcast:[['juliette',80,1],['negi',50,1],['lark',150,-1]],wx:{0:[['fx','sparkle',80,50],['shake'],['down','lark']],2:[['up','lark'],['run','lark',260]],5:[['on','arlenia',200,-1],['walk','arlenia',110]]}});
+ add('sc6',{scene:'forest',cast:[['tetsuya',110,1],['negi',80,1],['sari',50,1]],ix:{8:[['set','night',false],['on','ilse',210,-1],['walk','ilse',170],['on','s1',230,-1,'choirsinger'],['walk','s1',190]],10:[['face','tetsuya',-1]]},
+  wcast:[['tetsuya',110,1],['negi',80,1],['sari',50,1]],wx:{0:[['on','ilse',170,-1],['off','ilse',1]],1:[['down','tetsuya']],4:[['on','hairo',-20,1],['run','hairo',40]],7:[['up','tetsuya'],['walk','negi',-30],['walk','tetsuya',-20],['walk','sari',-40]]}});
+ add('sc7',{scene:'estate',cast:[['hetra',60,1],['jean',100,-1],['felix',130,-1]],ix:{4:[['on','seffroth',230,-1],['walk','seffroth',170]],5:[['on','arlenia',20,1],['walk','arlenia',240]],8:[['scene','hall'],['on','hetra',100,1],['on','kubi',70,1],['on','s1',200,-1,'choirsinger'],['walk','s1',160],['on','mott',230,-1],['walk','mott',180]]},
+  wscene:'courtyard',wcast:[['hetra',100,1],['kubi',70,1]],wx:{1:[['down','hetra']],3:[['on','felix',230,-1],['run','felix',130]],6:[['on','hairo',-20,1],['run','hairo',40]]}});
+ add('sc8',{scene:'courtyard',cast:[['juliette',40,1],['negi',60,1],['kubi',20,1],['hairo',80,1],['felix',110,1],['t1',10,1,'townsman'],['t2',150,-1,'townswoman']],ix:{1:[['on','severan',160,-1],['fx','sparkle',160,40]],5:[['shake'],['fx','boom',100,30]],6:[['walk','felix',130]],8:[['shake'],['down','felix']]},
+  wcast:[['juliette',60,1],['negi',80,1],['kubi',40,1],['hairo',100,1],['severan',160,-1]],wx:{1:[['face','severan',-1]],3:[['run','severan',260]],7:[['on','seffroth',140,-1],['on','arlenia',220,-1]],8:[['scene','study'],['on','arlenia',96,1],['fx','sparkle',110,60]]}});
+})();
+
 /* ============ Dungeon Crawl mode ============ */
 /* A random maze run: draft a deck, explore a fogged grid, fight random enemy decks, open hidden treasures, survive traps,
    reach the exit to bank your score (or descend a floor and risk it all). Scores go to a local top ten and a shared Hall of Fame. */
@@ -8509,7 +8835,7 @@ async function dlyLoad(){DC.dly='loading';DC.dlyErr=null;render();const d=dayKey
 /* ============ Difficulty smoothing (v0.54) ============ */
 /* Story battles that ran well above the rest of their act in testing get a quiet assist on Easy and Normal.
    Each level: your leader +2 Life and +1 starting gold, the enemy leader -1 Life (never below 3). Hard is untouched. */
-const STORY_ASSIST={"sv6":3,"sv8":2,"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2,"sv2":1,"en1":1,"en2":3,"en3":1,"en5":2,"en8":3};
+const STORY_ASSIST={"sv6":3,"sv8":2,"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2,"sv2":1,"en1":1,"en2":3,"en3":1,"en5":2,"en8":3,"sc3":1,"sc7":1};
 const STORY_ASSIST_EASY={"b9":2,"b11":2};
 function assistLevel(id,d){return d==='hard'?0:(STORY_ASSIST[id]||0)+(d==='easy'?1+(STORY_ASSIST_EASY[id]||0):0);}
 function applyAssist(g,n){if(!n)return;const A=g.players[0],B=g.players[1];if(A.main)A.main.mods.life+=2*n;A.gold+=n;
@@ -8540,6 +8866,8 @@ function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="mar
 if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['breach',2],['tidecaller',2],['cinderwing',3],['phoenixgod',3],['aquanaut',3]];
 
 if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[10])STORY_REWARDS[10]=[['endoyoung',1],['heltrepsmith',1],['aelith',1],['grandelder',1],['stonewarden',1],['dwarfsol',1],['hooded',1],['dwarfking',2],['thunderhide',2],['ironram',2],['marrecho',2],['draconis',3],['asphodeus',3],['avodentnpc',3]];
+
+if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[11])STORY_REWARDS[11]=[['juliette',1],['negi',1],['kubi',1],['hairo',1],['harrow',1],['choirsinger',1],['lark',1],['brinemaw',2],['mott',2],['choirwarden',2],['ilse',3],['severan',3]];
 
 /* ============ Live online matches ============
    The host's device runs the game. The guest's device shows the host's game from the guest's side of the table and sends its moves back.
