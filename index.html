@@ -7166,7 +7166,7 @@ window.addEventListener('resize',()=>{if(UI.screen==='dungeon'&&DC.view==='map')
 /* ============ Story difficulty ============ */
 /* Easy / Normal / Hard for Story Mode battles (main story and side stories). Chosen on first entry, changeable on the chapter list. */
 const DIFFS={
- easy:{name:'Easy',desc:'Your leader has +4 Life and +2 starting gold. Enemy leaders are weaker and the enemy makes mistakes. Survival goals are shorter.'},
+ easy:{name:'Easy',desc:'For enjoying the story. Your leader is much tougher and starts with extra gold, enemy leaders are weaker, and the enemy makes mistakes. Survival goals are shorter.'},
  normal:{name:'Normal',desc:'The battles as designed.'},
  hard:{name:'Hard',desc:'Enemy leaders have +4 Life, +2 starting gold and an extra card, and the enemy plays smarter. Survival goals last longer.'}};
 let STORY_DIFF=(()=>{try{return localStorage.getItem('gsl_diff')||'';}catch(e){return '';}})();
@@ -7866,6 +7866,36 @@ async function dlyLoad(){DC.dly='loading';DC.dlyErr=null;render();const d=dayKey
  if(a==='dctab'&&id==='daily'){DC.lbTab='daily';DC.dly=null;render();return true;}
  return _sc10(a,id);};}
 
+/* ============ Difficulty smoothing (v0.54) ============ */
+/* Story battles that ran well above the rest of their act in testing get a quiet assist on Easy and Normal.
+   Each level: your leader +2 Life and +1 starting gold, the enemy leader -1 Life (never below 3). Hard is untouched. */
+const STORY_ASSIST={"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2};
+const STORY_ASSIST_EASY={"b9":2,"b11":2};
+function assistLevel(id,d){return d==='hard'?0:(STORY_ASSIST[id]||0)+(d==='easy'?1+(STORY_ASSIST_EASY[id]||0):0);}
+function applyAssist(g,n){if(!n)return;const A=g.players[0],B=g.players[1];if(A.main)A.main.mods.life+=2*n;A.gold+=n;
+ if(B.main){const base=(B.card?0:0)+(B.main.card.def.life||1)+(B.main.mods.life||0);B.main.mods.life-=Math.min(n,Math.max(0,base-3));}g.assist=n;}
+{const _sgT=startGame;startGame=function(mainId,deckA,deckB,fa,fb,opts){
+ if(UI.story&&typeof UI.story.i==='number'&&!UI.story.tut&&!UI.story.dc){const c=STORY.chapters[UI.story.i];const n=c?assistLevel(c.id,curDiff()):0;
+  if(n){opts=Object.assign({},opts||{});const os=opts.setup;opts.setup=g=>{if(os)os(g);applyAssist(g,n);};}}
+ return _sgT(mainId,deckA,deckB,fa,fb,opts);};}
+
+/* ---------- Difficulty for Quick Battle and Dungeon Crawl ---------- */
+let MODE_DIFF=(()=>{try{return localStorage.getItem('gsl_mdiff')||'normal';}catch(e){return 'normal';}})();
+if(!DIFFS[MODE_DIFF])MODE_DIFF='normal';
+function setModeDiff(k){MODE_DIFF=DIFFS[k]?k:'normal';try{localStorage.setItem('gsl_mdiff',MODE_DIFF);}catch(e){}if(typeof syncSoon==='function')syncSoon();}
+const MODE_DESC={easy:'Your leader has +4 Life and +2 starting gold, and the computer makes mistakes.',normal:'An even fight.',hard:'The computer\'s leader has +4 Life, +2 starting gold and an extra card, and it plays smarter.'};
+function applyModeDiff(g,d){if(d==='normal'){g.diff='normal';return;}const A=g.players[0],B=g.players[1];
+ if(d==='easy'){if(A.main)A.main.mods.life+=4;A.gold+=2;B.gold=Math.max(0,B.gold-1);}else{B.gold+=2;try{drawCard(B);}catch(e){}if(B.main)B.main.mods.life+=4;}g.diff=d;}
+{const _sgM=startGame;startGame=function(mainId,deckA,deckB,fa,fb,opts){
+ const story=UI.story&&typeof UI.story.i==='number'&&!UI.story.dc;const online=typeof MP!=='undefined'&&!!MP.role;
+ if(!story&&!online&&!(UI.story&&UI.story.tut)){const d=MODE_DIFF;opts=Object.assign({},opts||{});const os=opts.setup;opts.setup=g=>{if(os)os(g);if(!g.mp&&!g.tut)applyModeDiff(g,(typeof DC!=='undefined'&&DC.run&&DC.run.daily&&DC.run.ranked&&UI.story&&UI.story.dc)?'normal':d);};}
+ return _sgM(mainId,deckA,deckB,fa,fb,opts);};}
+function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="margin:0">Difficulty</div><div class="diffbtns">${Object.keys(DIFFS).map(k=>`<button class="${k===MODE_DIFF?'on':''}" data-a="mdiff" data-id="${k}">${DIFFS[k].name}</button>`).join('')}</div><div class="diffdesc">${MODE_DESC[MODE_DIFF]}</div></div>`;}
+{const _tD=titleHTML;titleHTML=function(){return _tD().replace('<button class="btn big" data-a="start">START</button>',modeDiffBar()+'<button class="btn big" data-a="start">START</button>');};}
+{const _dsD=dcSetupHTML;dcSetupHTML=function(){const h=_dsD();const i=h.lastIndexOf('<button class="btn big');return i<0?h+modeDiffBar():h.slice(0,i)+modeDiffBar()+h.slice(i);};}
+{const _scD=storyClick;storyClick=function(a,id){if(a==='mdiff'){setModeDiff(id);render();return true;}return _scD(a,id);};}
+{const _dmD=dcMenuHTML;dcMenuHTML=function(){return _dmD().replace("Your first run each day goes on the daily board.","Your first run each day goes on the daily board and is always played on Normal.");};}
+
 /* ============ Live online matches ============
    The host's device runs the game. The guest's device shows the host's game from the guest's side of the table and sends its moves back.
    Both sides talk through two shared documents per match: mp/<code> (host state) and mpg/<code> (guest moves and answers). */
@@ -8061,7 +8091,7 @@ setTimeout(()=>{if(UI.screen==='splash')render();},1500);setTimeout(()=>{if(UI.s
 /* ============ Progress sync across devices ============ */
 /* Keeps stars, earned cards, spoils, story choices, settings, Dungeon scores and saved decks in the player's private
    cloud storage, and merges them with whatever is on this device. Story chapters and save slots already sync in saves.js. */
-const SYNC_KEYS=['gsl_stars','gsl_owned','gsl_col','gsl_flags','gsl_losses','gsl_dc_scores','gsl_dc_ini','gsl_qdecks','gsl_qsel','gsl_diff','gsl_scfg','gsl_team','gsl_heroes'];
+const SYNC_KEYS=['gsl_stars','gsl_owned','gsl_col','gsl_flags','gsl_losses','gsl_dc_scores','gsl_dc_ini','gsl_qdecks','gsl_qsel','gsl_diff','gsl_scfg','gsl_team','gsl_heroes','gsl_mdiff'];
 const SYNC={ok:false,when:0,busy:false,tm:0};
 const lsRaw=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
 const lsPut=(k,v)=>{try{if(v==null)return;localStorage.setItem(k,typeof v==='string'?v:JSON.stringify(v));}catch(e){}};
