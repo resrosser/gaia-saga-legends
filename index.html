@@ -7196,17 +7196,17 @@ Object.assign(BG_FALLBACK,{bg_eternia_forest:'bg_lothlorn',bg_grand_city:'bg_pal
 
 /* ---------- story cards ---------- */
 sClone('endoyoung','endo',{name:'Endo, the Alabaster Heir',sub:'Personality (Grand Elf)',cost:6,life:8,combat:5,magic:8,aura:[],rule:'',flav:'Born with a white gem in his brow, the only one of its kind. The Grand Elves called him their living god. He wished they would not.'});
-sClone('aelith','sorceress',{name:'Aelith',type:'personality',sub:'Personality (Grand Elf)',cost:3,life:5,combat:2,magic:6,flav:'Endo\'s younger sister. She laughed at everything, and most of all at him.'});
+sClone('aelith','sorceress',{name:'Aelith',type:'personality',sub:'Personality (Grand Elf)',cost:4,life:5,combat:2,magic:6,flav:'Endo\'s younger sister. She laughed at everything, and most of all at him.'});
 sClone('grandelder','astrologist',{name:'Elder Somariel',type:'personality',sub:'Personality (Grand Elf)',cost:3,life:4,combat:1,magic:6,flav:'Eleven thousand years old and still certain she is right about everything.'});
 sClone('thunderhide','terranosaur',{name:'Old Thunderhide',type:'personality',sub:'Personality (Primeval Beast)',cost:6,life:11,combat:6,magic:0,flav:'The oldest beast in Eternia. It was old when the first Grand Elf opened her eyes.'});
-sClone('marrecho','deathknight',{name:'The Voice in the Black Orb',type:'personality',sub:'Personality (Echo of Marr)',cost:6,life:10,combat:5,magic:6,flav:'Marr sleeps inside his prison. His dreams do not.'});
-sClone('asphodeus','timemage',{name:'Asphodeus, the Creator',type:'personality',sub:'Personality (Celestial God)',cost:9,life:14,combat:5,magic:9,flav:'He made the stars to keep himself company. They did not talk back enough.'});
+sClone('marrecho','deathknight',{name:'The Voice in the Black Orb',type:'personality',sub:'Personality (Echo of Marr)',cost:7,life:10,combat:5,magic:6,flav:'Marr sleeps inside his prison. His dreams do not.'});
+sClone('asphodeus','timemage',{name:'Asphodeus, the Creator',type:'personality',sub:'Personality (Celestial God)',cost:10,life:14,combat:5,magic:9,flav:'He made the stars to keep himself company. They did not talk back enough.'});
 sClone('stonewarden','miner',{name:'Gharn Stonewarden',type:'personality',sub:'Personality (Dwarf)',cost:5,life:9,combat:5,magic:1,flav:'The first Dwarf to walk out of the mountain. He did not like what he saw, so he hit it.'});
-sClone('ironram','golem',{name:'Grundmaw, the Iron Ram',type:'personality',sub:'Personality (Dwarven Siege Engine)',cost:6,life:12,combat:6,magic:0,flav:'Forty Dwarves pull it. One Dwarf steers it. Nobody stops it.'});
+sClone('ironram','golem',{name:'Grundmaw, the Iron Ram',type:'personality',sub:'Personality (Dwarven Siege Engine)',cost:7,life:12,combat:6,magic:0,flav:'Forty Dwarves pull it. One Dwarf steers it. Nobody stops it.'});
 sClone('dwarfking','gideon',{name:'Thrumvar Deepforge',type:'personality',sub:'Personality (First King of the Dwarves)',cost:6,life:10,combat:5,magic:2,flav:'He has fought the Elves for three hundred years. He has forgotten why, and he would rather die than admit it.'});
 sClone('heltrepsmith','blacksmith',{name:'Heltrep',type:'personality',sub:'Personality (Dwarven Smith)',cost:4,life:8,combat:4,magic:2,flav:'The greatest smith who ever lived. The finest thing he ever made was a gift.'});
 sClone('draconis','arisian',{name:'Draconis, the Rainbow Dragon',type:'personality',sub:'Personality (Mother of the Drakul)',cost:9,life:13,combat:7,magic:6,flav:'Born of Gaia\'s sleeping womb. Every colour that ever was, and a few that have not been invented yet.'});
-sClone('avodentnpc','angel_t',{name:'Avodent, the White Lord',type:'personality',sub:'Personality (Celestial God)',cost:9,life:15,combat:6,magic:9,flav:'He judges what is in the heart, and he gives second chances.'});
+sClone('avodentnpc','angel_t',{name:'Avodent, the White Lord',type:'personality',sub:'Personality (Celestial God)',cost:10,life:15,combat:6,magic:9,flav:'He judges what is in the heart, and he gives second chances.'});
 sClone('hooded','assassin',{name:'A hooded stranger',type:'personality',sub:'Personality (Unknown)',flav:'Nobody ever learned who sent the knife.'});
 sClone('dwarfsol','miner',{name:'Dwarven warrior',flav:'Born from the rock of Eternia, and every bit as stubborn.'});
 Object.assign(ART_ALIAS,{endoyoung:'endo',aelith:'sorceress',grandelder:'astrologist',thunderhide:'terranosaur',marrecho:'deathknight',asphodeus:'timemage',stonewarden:'miner',ironram:'golem',dwarfking:'gideon',heltrepsmith:'blacksmith',draconis:'arisian',avodentnpc:'angel_t',hooded:'assassin',dwarfsol:'miner'});
@@ -8539,7 +8539,7 @@ function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="mar
 /* rewards for the Saviors campaign */
 if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['tidecaller',2],['cinderwing',3]];
 
-if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[10])STORY_REWARDS[10]=[['endoyoung',1],['heltrepsmith',1],['dwarfking',2],['draconis',3]];
+if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[10])STORY_REWARDS[10]=[['endoyoung',1],['heltrepsmith',1],['aelith',1],['grandelder',1],['stonewarden',1],['dwarfsol',1],['hooded',1],['dwarfking',2],['thunderhide',2],['ironram',2],['marrecho',2],['draconis',3],['asphodeus',3],['avodentnpc',3]];
 
 /* ============ Live online matches ============
    The host's device runs the game. The guest's device shows the host's game from the guest's side of the table and sends its moves back.
