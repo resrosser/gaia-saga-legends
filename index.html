@@ -6888,8 +6888,8 @@ sClone('frostcapt','mercjob',{name:'Brannoc Vey',type:'personality',cost:4,sub:'
 sClone('breach','chaosstorm',{name:'The Wound in the Sky',type:'personality',cost:7,sub:'Personality (Ether Breach)',life:12,combat:3,magic:6,flav:'The world did not crack all at once. It started here, with a sound like a bell breaking.'});
 sClone('tidecaller','naga',{name:'Thalassa, the Tidecaller',type:'personality',cost:7,sub:'Personality (Demi-god of the Aquanaut)',life:13,combat:5,magic:6,flav:'She sings to the sea, and the sea climbs the walls to listen.'});
 sClone('cinderwing','firedragon',{name:'Ignaros, the Cinderwing',type:'personality',cost:8,sub:'Personality (Demi-god of the Phoenix)',life:14,combat:6,magic:5,flav:'Where his shadow passes, the grass remembers how to burn.'});
-sClone('aquanaut','waterelem',{name:'The Aquanaut',type:'personality',cost:10,sub:'Personality (Celestial God, half-awakened)',life:20,combat:6,magic:9,flav:'Old as the first rain. It dreamed of an empty, quiet world, and it is waking up to make one.'});
-sClone('phoenixgod','fireelem',{name:'The Phoenix',type:'monster',cost:9,sub:'Monster (Celestial God, half-awakened)',life:16,combat:7,magic:8,flav:'Every ending is a beginning to the Phoenix. It does not understand why mortals mind.'});
+sClone('aquanaut','waterelem',{name:'The Aquanaut',type:'personality',cost:10,sub:'Personality (Celestial God, half-awakened)',life:16,combat:6,magic:9,flav:'Old as the first rain. It dreamed of an empty, quiet world, and it is waking up to make one.'});
+sClone('phoenixgod','fireelem',{name:'The Phoenix',type:'monster',cost:9,sub:'Monster (Celestial God, half-awakened)',life:14,combat:7,magic:7,flav:'Every ending is a beginning to the Phoenix. It does not understand why mortals mind.'});
 Object.assign(ART_ALIAS,{frostcapt:'mercjob',breach:'chaosstorm',tidecaller:'naga',cinderwing:'firedragon',aquanaut:'waterelem',phoenixgod:'fireelem'});
 Object.assign(SPR,{
  sylvanus:{hair:'#6a5a3a',hs:'long',skin:'#c8a070',out:'#3a4a2a',acc:'#8a6a3a',leg:'#2a2a1a',eye:'#5aa05a',wpn:'gun',x:['elf']},
@@ -7132,7 +7132,7 @@ STORY.chapters.push(
 
 {id:'sv8',act:9,seamless:true,label:'Chapter 8',icon:'aquanaut',bg:'bg_celestial_rift',title:'Reckoning',place:'The edge of the world, where the sky meets the sea',foeName:'the Phoenix and the Aquanaut',fa:'sav',fb:'hee',
  mainA:'sylvanus',deckA:SV_D8,mainB:'aquanaut',deckB:SV_GODS,
- setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');sFront(g.players[1],'phoenixgod');g.players[0].gold+=1;
+ setup:g=>{sFront(g.players[0],'kai');sFront(g.players[0],'ana');{const u=sFront(g.players[1],'phoenixgod');if(u){u.mods.life=(u.mods.life||0)+2;u.mods.magic=(u.mods.magic||0)+1;}}{const m=g.players[1].main;if(m)m.mods.life=(m.mods.life||0)+4;}g.players[0].gold+=1;
   g.goal={holdUntil:12,holdWin:'Ana drives the Lodestone into the last point. The gods scream, and sleep.',cantKill:1,cantKillText:'The Aquanaut is a god. It cannot be killed, only held back. Hold out until the seal is ready.'};g.endOnMain=1;},
  turnBeats:{6:'half',10:'nearly'},
  beats:{half:{title:'HALFWAY',lines:[['ana','The seal is half built! I need more time!',{name:'Ana'}],['kai','Then we will give you more time. That is what friends do.',{name:'Kai'}]]},
@@ -7297,7 +7297,7 @@ STORY.chapters.push(
 
 {id:'en2',act:10,seamless:true,label:'Chapter 2',icon:'phoenixgod',bg:'bg_grand_city',rules:['story','cataclysm'],title:'Fire and Flood',place:'The Grand Elven city, on the day of the crowning',foeName:'the Phoenix and the Aquanaut',fa:'hee',fb:'hee',
  mainA:'endoyoung',deckA:EN_D1,mainB:'aquanaut',deckB:EN_GODS,
- setup:g=>{sFront(g.players[0],'aelith');sFront(g.players[1],'phoenixgod');g.players[0].gold+=1;
+ setup:g=>{sFront(g.players[0],'aelith');{const u=sFront(g.players[1],'phoenixgod');if(u){u.mods.life=(u.mods.life||0)+2;u.mods.magic=(u.mods.magic||0)+1;}}{const m=g.players[1].main;if(m)m.mods.life=(m.mods.life||0)+4;}g.players[0].gold+=1;
   g.goal={holdUntil:8,holdWin:'The fire burns out. The water falls back. Endo is still standing.',cantKill:1,cantKillText:'The Aquanaut is a god. Endo\'s spear passes through it like a hand through the sea.'};g.endOnMain=1;},
  turnBeats:{6:'plea'},
  beats:{fire:{title:'FIRE',lines:[['grandelder','The towers! The towers are burning! Where is our god? Endo, save us!',{name:'Elder Somariel'}],['endoyoung','I am not a god! I never was! Run!',{name:'Endo'}]]},
@@ -8537,7 +8537,7 @@ function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="mar
 {const _dmD=dcMenuHTML;dcMenuHTML=function(){return _dmD().replace("Your first run each day goes on the daily board.","Your first run each day goes on the daily board and is always played on Normal.");};}
 
 /* rewards for the Saviors campaign */
-if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['tidecaller',2],['cinderwing',3]];
+if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['breach',2],['tidecaller',2],['cinderwing',3],['phoenixgod',3],['aquanaut',3]];
 
 if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[10])STORY_REWARDS[10]=[['endoyoung',1],['heltrepsmith',1],['aelith',1],['grandelder',1],['stonewarden',1],['dwarfsol',1],['hooded',1],['dwarfking',2],['thunderhide',2],['ironram',2],['marrecho',2],['draconis',3],['asphodeus',3],['avodentnpc',3]];
 
