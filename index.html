@@ -8035,6 +8035,29 @@ if(typeof musResolve==='function'){const _mr3=musResolve;musResolve=function(b){
 
 if(typeof autoSave==='function'){const _as=autoSave;autoSave=function(){if(G&&G.mp)return;return _as.apply(this,arguments);};}
 
+/* ============ Press Start screen and the main menu anthem ============
+   Browsers only allow sound after the player touches the page, so the game opens on a Press Start screen:
+   that first tap starts the anthem the moment the menu appears. */
+DRUMS.anthem={kick:'X.....X.X.......',snare:'....X.......X...',hat:'x.x.x.x.x.x.x.x.',tom:'..............xx',crash:1,fill:{snare:'....X...X.X.XXXX',tom:'........X.X.X.X.'}};
+SONGS.legend={bpm:120,inst:{lead:'brass',counter:'strings',pad:'choir',arp:'harp',bass:'sawbass'},bass:'oct',pad:'hold',arp:'up16',drums:'anthem',vol:.95,
+ chords:['Bm','G','D','A','Bm','G','Em','F#7','G','A','D','Bm','Em','F#7','Bm','F#7'],
+ mel:`F#4 - B4 - D5 - F#5 - | G5 - - F#5 E5 - D5 - | F#5 - - - A5 - - - | E5 - - - C#5 - A4 - | F#4 - B4 - D5 - F#5 - | B5 - - A5 G5 - F#5 - | G5 - F#5 E5 B4 - E5 G5 | F#5 - - - - - . .
+  B5 - - - D6 - B5 - | C#6 - - - E6 - C#6 - | D6 - - C#6 B5 - A5 - | F#5 - - - B5 - - - | G5 - B5 - E6 - D6 - | C#6 - - A#5 F#5 - C#6 - | B5 - - - F#5 - D5 - | C#5 - - - F#5 - - -`};
+if(typeof GAL_TRACKS!=='undefined')GAL_TRACKS.unshift(['legend','Legends of Gaia (Main Theme)']);
+if(typeof musResolve==='function'){const _mrL=musResolve;musResolve=function(b){if((UI.screen==='title'||UI.screen==='splash')&&b==='title')return 'legend';return _mrL(b);};}
+const SPLASH={next:UI.screen||'title'};UI.screen='splash';
+function splashHTML(){return `<div class="splash" data-a="splashgo"${typeof bgStyle==='function'?bgStyle('bg_title'):''}><div class="splt">GAIA SAGA</div><div class="spls">LEGENDS</div><div class="splp">TAP TO START</div><div class="splc">A fantasy-steampunk card game · William Rosser</div></div>`;}
+(function(){const s=document.createElement('style');s.textContent=`.splash{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#0a0a18 center/cover no-repeat;cursor:pointer;text-align:center;z-index:5}
+.splt{font-family:'Press Start 2P',monospace;font-size:28px;color:#ffe060;text-shadow:3px 3px 0 #7a3a00,0 0 18px #ffb000aa;letter-spacing:2px;animation:splin 1.2s ease-out both}
+.spls{font-family:'Press Start 2P',monospace;font-size:18px;color:#fff;text-shadow:2px 2px 0 #3a1a5a;letter-spacing:8px;animation:splin 1.2s .3s ease-out both}
+.splp{font-family:'Press Start 2P',monospace;font-size:12px;color:#ffe060;margin-top:48px;animation:splblink 1.1s steps(2) infinite}
+.splc{position:absolute;bottom:18px;font-size:10px;color:#aab}
+@keyframes splin{from{opacity:0;transform:scale(1.4)}to{opacity:1;transform:none}}@keyframes splblink{50%{opacity:0}}`;document.head.appendChild(s);})();
+{const _rS=render;render=function(){if(UI.screen==='splash'){const app=document.getElementById('app'),el=app.querySelector('.splash');if(!el||(!el.getAttribute('style')&&typeof bgStyle==='function'&&bgStyle('bg_title')))app.innerHTML=splashHTML();return;}return _rS();};}
+{const _scS=storyClick;storyClick=function(a,id){if(a==='splashgo'){try{unlockMusic();}catch(e){}UI.screen=SPLASH.next==='splash'?'title':SPLASH.next;try{SFX.coin&&SFX.coin();}catch(e){}render();return true;}return _scS(a,id);};}
+render();
+setTimeout(()=>{if(UI.screen==='splash')render();},1500);setTimeout(()=>{if(UI.screen==='splash')render();},4000);
+
 /* ============ Progress sync across devices ============ */
 /* Keeps stars, earned cards, spoils, story choices, settings, Dungeon scores and saved decks in the player's private
    cloud storage, and merges them with whatever is on this device. Story chapters and save slots already sync in saves.js. */

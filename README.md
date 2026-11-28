@@ -13,6 +13,6 @@ On a phone, open the link and choose "Add to Home Screen" to install it like an 
 - Dungeon Crawl, including a shared daily dungeon
 - Battle Select, a Gallery, and an original soundtrack
 
-Version 0.52. Online matches, leaderboards and cross-device sync run on Firebase. Sign in with Google from the title screen to keep your progress on every device.
+Version 0.53. Online matches, leaderboards and cross-device sync run on Firebase. Sign in with Google from the title screen to keep your progress on every device.
 
 Copyright William Rosser. All rights reserved.
