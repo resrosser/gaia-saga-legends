@@ -4392,6 +4392,7 @@ function drawSprite(x,X,Y,id,a,now){
  if(X_.includes('crown')){R(3,-1+by,6,2,'#ffd040');R(3,-2+by,1,1,'#ffd040');R(6,-2+by,1,1,'#ffd040');R(8,-2+by,1,1,'#ffd040');}
  if(X_.includes('helmet')){R(1,0+by,10,3,'#5a5a4a');R(1,3+by,10,1,'#3a3a2a');}
  if(X_.includes('cap')){R(1,0+by,10,2,'#3a3a2a');R(6,2+by,6,1,'#1a1a1a');R(5,0+by,1,1,'#d8c060');}
+ if(X_.includes('gemw')){R(6,2+by,2,1,'#ffffff');R(6,3+by,2,1,'#d8e8ff');}
  if(X_.includes('gem')){R(6,3+by,2,1,'#40ffd0');}
  if(X_.includes('hood')){const h=s.out;R(1,0+by,10,2,h);R(0,1+by,2,9,h);R(10,1+by,2,9,h);R(1,10+by,1,4,hx);R(10,10+by,1,4,hx);}
  if(X_.includes('beard')){R(3,7+by,7,3,'#3a2a1a');}
@@ -4404,6 +4405,8 @@ function drawSprite(x,X,Y,id,a,now){
  if(w==='knife'){R(11,wy-3,1,4,'#e0e0e8');}
  if(w==='gun'){R(11,wy-1,4,2,'#5a4a3a');R(14,wy-1,1,1,'#2a2a2a');}
  if(w==='rifle'){R(9,wy-1,8,2,'#4a3a2a');R(16,wy-1,1,1,'#1a1a1a');}
+ if(w==='spear'){R(11,wy-14-atk*2,1,19,'#c8b890');R(10,wy-17-atk*2,3,3,'#e8f0ff');R(11,wy-18-atk*2,1,1,'#ffffff');}
+ if(w==='blackspear'){R(11,wy-14-atk*2,1,19,'#1a1a22');R(10,wy-17-atk*2,3,3,'#3a2a4a');R(11,wy-12,1,1,'#ff3050');R(11,wy-6,1,1,'#ff3050');}
  if(w==='staff'){R(11,wy-12,1,16,'#6a4a2a');R(10,wy-13,3,2,'#c060ff');}
  if(w==='wrench'){R(11,wy-5,1,6,'#8a8a90');R(10,wy-6,3,2,'#8a8a90');}
  if(w==='psiblade'){R(11,wy-10,1,11,'#f0d8ff');R(12,wy-10,1,11,'#b070ff');R(10,wy,3,1,'#c8d8e8');}
@@ -7186,6 +7189,332 @@ Object.assign(STORY_MUSIC,{sv1:['tension','omen','skirmish'],sv2:['delve','omen'
   wcast:[['ana',50,1],['sylvanus',80,1],['kai',30,1],['corvallis',104,1],['roy',120,1]],wx:{0:[['fx','sparkle',150,40],['shake']],8:[['scene','campfire'],['on','sylvanus',96,1],['on','kai',60,1],['on','ana',40,1]]}});
 })();
 
+/* ============ Story: Legends of Gaia, Endo the Last Grand Elf ============ */
+/* Canon: Gaia Saga source book, "The Story of Endo", "Grand Elves", "Endo, the Lord of Elves", "Adventuring on Gaia". */
+STORY.acts[10]='Legends: Endo, the Last Grand Elf';
+Object.assign(BG_FALLBACK,{bg_eternia_forest:'bg_lothlorn',bg_grand_city:'bg_palace_yard',bg_ash_shore:'bg_ruins',bg_asphodeus_castle:'bg_star_vault',bg_dwarf_peaks:'bg_hills',bg_elven_capital:'bg_city_gates',bg_war_halls:'bg_dwarf_vault',bg_drakul_swamp:'bg_lothlorn_deep'});
+
+/* ---------- story cards ---------- */
+sClone('endoyoung','endo',{name:'Endo, the Alabaster Heir',sub:'Personality (Grand Elf)',cost:6,life:8,combat:5,magic:8,aura:[],rule:'',flav:'Born with a white gem in his brow, the only one of its kind. The Grand Elves called him their living god. He wished they would not.'});
+sClone('aelith','sorceress',{name:'Aelith',type:'personality',sub:'Personality (Grand Elf)',cost:3,life:5,combat:2,magic:6,flav:'Endo\'s younger sister. She laughed at everything, and most of all at him.'});
+sClone('grandelder','astrologist',{name:'Elder Somariel',type:'personality',sub:'Personality (Grand Elf)',cost:3,life:4,combat:1,magic:6,flav:'Eleven thousand years old and still certain she is right about everything.'});
+sClone('thunderhide','terranosaur',{name:'Old Thunderhide',type:'personality',sub:'Personality (Primeval Beast)',cost:6,life:11,combat:6,magic:0,flav:'The oldest beast in Eternia. It was old when the first Grand Elf opened her eyes.'});
+sClone('marrecho','deathknight',{name:'The Voice in the Black Orb',type:'personality',sub:'Personality (Echo of Marr)',cost:6,life:10,combat:5,magic:6,flav:'Marr sleeps inside his prison. His dreams do not.'});
+sClone('asphodeus','timemage',{name:'Asphodeus, the Creator',type:'personality',sub:'Personality (Celestial God)',cost:9,life:14,combat:5,magic:9,flav:'He made the stars to keep himself company. They did not talk back enough.'});
+sClone('stonewarden','miner',{name:'Gharn Stonewarden',type:'personality',sub:'Personality (Dwarf)',cost:5,life:9,combat:5,magic:1,flav:'The first Dwarf to walk out of the mountain. He did not like what he saw, so he hit it.'});
+sClone('ironram','golem',{name:'Grundmaw, the Iron Ram',type:'personality',sub:'Personality (Dwarven Siege Engine)',cost:6,life:12,combat:6,magic:0,flav:'Forty Dwarves pull it. One Dwarf steers it. Nobody stops it.'});
+sClone('dwarfking','gideon',{name:'Thrumvar Deepforge',type:'personality',sub:'Personality (First King of the Dwarves)',cost:6,life:10,combat:5,magic:2,flav:'He has fought the Elves for three hundred years. He has forgotten why, and he would rather die than admit it.'});
+sClone('heltrepsmith','blacksmith',{name:'Heltrep',type:'personality',sub:'Personality (Dwarven Smith)',cost:4,life:8,combat:4,magic:2,flav:'The greatest smith who ever lived. The finest thing he ever made was a gift.'});
+sClone('draconis','arisian',{name:'Draconis, the Rainbow Dragon',type:'personality',sub:'Personality (Mother of the Drakul)',cost:9,life:13,combat:7,magic:6,flav:'Born of Gaia\'s sleeping womb. Every colour that ever was, and a few that have not been invented yet.'});
+sClone('avodentnpc','angel_t',{name:'Avodent, the White Lord',type:'personality',sub:'Personality (Celestial God)',cost:9,life:15,combat:6,magic:9,flav:'He judges what is in the heart, and he gives second chances.'});
+sClone('hooded','assassin',{name:'A hooded stranger',type:'personality',sub:'Personality (Unknown)',flav:'Nobody ever learned who sent the knife.'});
+sClone('dwarfsol','miner',{name:'Dwarven warrior',flav:'Born from the rock of Eternia, and every bit as stubborn.'});
+Object.assign(ART_ALIAS,{endoyoung:'endo',aelith:'sorceress',grandelder:'astrologist',thunderhide:'terranosaur',marrecho:'deathknight',asphodeus:'timemage',stonewarden:'miner',ironram:'golem',dwarfking:'gideon',heltrepsmith:'blacksmith',draconis:'arisian',avodentnpc:'angel_t',hooded:'assassin',dwarfsol:'miner'});
+Object.assign(SPR,{
+ endoyoung:{hair:'#d8dce8',hs:'long',skin:'#f4e4d4',out:'#eceef6',acc:'#c8a040',leg:'#9a9aaa',eye:'#b8c0d8',wpn:'spear',x:['elf','gemw'],sc:1.1},
+ endodark:{hair:'#d8dce8',hs:'long',skin:'#f4e4d4',out:'#7a5a3a',acc:'#ff3050',leg:'#e8d4c0',eye:'#ff5060',wpn:'blackspear',x:['elf','gemw'],sc:1.1},
+ endo:{hair:'#d8dce8',hs:'long',skin:'#f4e4d4',out:'#f0f0f8',acc:'#ffd040',leg:'#c8b070',eye:'#b8c0d8',wpn:'spear',x:['elf','gemw','crown'],sc:1.1},
+ endoghost:{hair:'#ffffff',hs:'long',skin:'#f8f4e8',out:'#ffffff',acc:'#ffe080',leg:'#e8e8f0',eye:'#ffffff',wpn:'spear',x:['elf','gemw'],glow:'#fff0a0',sc:1.2},
+ aelith:{hair:'#ece4f4',hs:'long',skin:'#f4e4d4',out:'#a8d4f0',acc:'#ffffff',leg:'#7aa0c0',eye:'#6a8ac8',wpn:'staff',x:['elf','gemw'],sc:.9},
+ grandelder:{hair:'#ffffff',hs:'long',skin:'#e8d8c8',out:'#d8c8a0',acc:'#c8a040',leg:'#a89870',eye:'#8aa0c8',wpn:'staff',x:['elf','gemw']},
+ grandelf:{hair:'#e8dcb0',hs:'long',skin:'#f4e4d4',out:'#c8e4c8',acc:'#ffffff',leg:'#8aa08a',eye:'#5a8a5a',x:['elf','gemw']},
+ highelf:{hair:'#e8d890',hs:'short',skin:'#f4e0d0',out:'#4a8a5a',acc:'#e8d070',leg:'#3a5a3a',eye:'#3a8a5a',x:['elf']},
+ thunderhide:{hair:'#4a3a2a',hs:'bald',skin:'#7a6a4a',out:'#5a4a2a',acc:'#9a8a5a',leg:'#4a3a2a',eye:'#ffd040',x:['horns'],sc:1.8},
+ asphodeus:{hair:'#eeeef4',hs:'long',skin:'#e8d0b8',out:'#6a4aa0',acc:'#ffd040',leg:'#c04040',eye:'#ffffff',wpn:'staff',x:['beard','crown'],glow:'#c0a0ff',sc:1.45},
+ dwarf:{hair:'#8a4a2a',hs:'short',skin:'#d8a880',out:'#5a5a6a',acc:'#c8a040',leg:'#3a3a3a',eye:'#2a2a2a',wpn:'wrench',x:['beard','helmet'],sc:.82},
+ stonewarden:{hair:'#a85a2a',hs:'short',skin:'#d8a880',out:'#6a6a7a',acc:'#e8c050',leg:'#3a3a3a',eye:'#2a2a2a',wpn:'sword',x:['beard','helmet'],sc:.9},
+ dwarfking:{hair:'#b8b8b8',hs:'short',skin:'#d8a880',out:'#7a2a1a',acc:'#ffd040',leg:'#3a2a1a',eye:'#2a2a2a',wpn:'sword',x:['beard','crown'],sc:.92},
+ heltrepsmith:{hair:'#888888',hs:'bald',skin:'#c89870',out:'#4a3a2a',acc:'#ffd040',leg:'#2a2a2a',eye:'#80e0ff',wpn:'wrench',x:['beard'],sc:1.12},
+ ironram:{mech:'#6a5a4a',eye:'#ff6a20',sc:1.6},
+ timin:{hair:'#9a7a4a',hs:'short',skin:'#b07a4a',out:'#8a2a1a',acc:'#c8a040',leg:'#3a2a1a',eye:'#3aa05a',wpn:'sword'},
+ draconis:{hair:'#c060ff',hs:'spiky',skin:'#40c0a0',out:'#e04080',acc:'#ffd040',leg:'#2a6aa0',eye:'#ffffff',glow:'#ff80ff',x:['horns','crown'],sc:1.75},
+ drakul:{hair:'#2a5a2a',hs:'bald',skin:'#4a9a4a',out:'#6a3a1a',acc:'#c8a040',leg:'#2a4a1a',eye:'#ffd040',wpn:'sword',x:['horns']},
+ hooded:{hair:'#1a1a1a',hs:'short',skin:'#c8a890',out:'#141418',acc:'#3a3a44',leg:'#141418',eye:'#ffffff',wpn:'knife',x:['hood']},
+ avodentnpc:{hair:'#f0d060',hs:'long',skin:'#f4d8b8',out:'#ffffff',acc:'#ffd040',leg:'#e8e8f0',eye:'#ffffff',glow:'#fff0a0',sc:1.45},
+});
+
+/* ---------- decks ---------- */
+const enOk=L=>L.filter(id=>CARDS[id]);
+const EN_GRAND=enOk(['hunter','hunter','druid','druid','sorceress','elementalist','wardancer','wardancer','bladedancer','mystic','astrologist','longbow','longbow','silversword','healingtouch','growth','entangle','animalspirit','gaiaembrace','parry','tumble','swiftstrike','mend','etherwell','lightelem']);
+const EN_D1=['aelith',...EN_GRAND];
+const EN_ALONE=enOk(['direwolf','direwolf','direbear','griffon','griffon','treefolk','treefolk','centaur','centaur','raptor','longbow','speardef','healingtouch','growth','entangle','animalspirit','gaiaembrace','fury','parry','tumble','swiftstrike','perfectparry','battlefocus','mend','etherwell','lightelem']);
+const EN_EMPIRE=enOk(['legionnaire','legionnaire','legionnaire','silverscout','silverscout','sorceress','hexmage','roguemage','ethersquire','ethersquire','ethermedic','astrologist','longbow','silversword','angel','lightelem','healingfactor','secondchance','rangedblow','perfectparry','swiftstrike','battlefocus','capitol','temple','parry']);
+const EN_D6=['timin',...EN_EMPIRE];
+const EN_D8=['timin','heltrepsmith',...EN_EMPIRE];
+const EN_BEASTS=enOk(['raptor','raptor','raptor','armadon','armadon','direbear','direbear','direwolf','direwolf','griffon','manticore','treefolk','chimera','basilisk','terranosaur','beeswarm','briarwall','entangle','growth','fury','secondwind']);
+const EN_GODS=enOk(['phoenixgod','waterelem','waterelem','fireelem','fireelem','fireelem','naga','naga','cloudelem','earthelem','firedragon','roc','harpy','harpy','fireball','iceblast','earthquake','tsunami','gale','summonfire','enflame','fireburst']);
+const EN_SHADOW=enOk(['shade','shade','shade','wraith','wraith','banshee','nightmare','phantasm','phantasm','ghast','revenant','revenant','darkness','fear','fear','curse','tendrils','summonshade','psychosis','weaken','tombrot','blackspear']);
+const EN_CREATOR=enOk(['nexusangel','sphinx','gargoyle','gargoyle','timemage','timemage','chronomancer','astrologist','guardian','guardian','griffon','cosmicblast','gravity','wormhole','asteroid','rewind','hastespell','massslow','distortion','zerograv','erase','starfall']);
+const EN_DWARF=enOk(['dwarfsol','dwarfsol','dwarfsol','miner','miner','runesmith','runesmith','blacksmith','blacksmith','chaingolem','gargoyle','earthelem','earthelem','blunderbuss','blunderbuss','mythrilarmor','towershield','seismic','cragcrash','earthquake','heltrep','dwarvenhalls','mythrilmines','haymaker','parry']);
+const EN_SIEGE=enOk(['dwarfsol','dwarfsol','dwarfsol','dwarfsol','miner','miner','runesmith','blacksmith','chaingolem','golem','gargoyle','earthelem','blunderbuss','blunderbuss','towershield','seismic','seismic','cragcrash','earthquake','heltrep','dwarvenhalls','haymaker','assault','parry']);
+const EN_DRAKUL=enOk(['dragonknight','dragonknight','masterscales','masterscales','lizardman','lizardman','lizardman','komodo','iguana','gecko','chameleon','kobold','kobold','warchief','drake','wyvern','breathdrac','scales','dragonform','dragonblood','fireburst','enflame']);
+
+/* Story leaders must be in the deck for newGame to seat them. Several chapters list the leader only as mainA/mainB. */
+{const _sgL=startGame;startGame=function(mainId,deckA,deckB,fa,fb,opts){opts=opts||{};
+ if(opts.foeName&&UI.story&&typeof UI.story.i==='number'){
+  if(mainId&&CARDS[mainId]&&Array.isArray(deckA)&&!deckA.includes(mainId))deckA=[mainId,...deckA];
+  if(opts.mainB&&CARDS[opts.mainB]&&Array.isArray(deckB)&&!deckB.includes(opts.mainB))deckB=[opts.mainB,...deckB];}
+ return _sgL(mainId,deckA,deckB,fa,fb,opts);};}
+
+/* ---------- battle rules ---------- */
+async function enHit(P,n,src,max){let us=P.front.filter(u=>alive(u)&&u!==P.main);if(max)us=us.sort(()=>Math.random()-.5).slice(0,max);for(const u of us)if(alive(u))await damage(u,n,src||{});}
+{const _rtsE=rulesTurnStart;rulesTurnStart=async function(pi){
+ const r=await _rtsE(pi);if(!G||G.over||pi!==0)return r;const R=G.rules||{};const A=G.players[0],B=G.players[1];
+ if(R.cataclysm&&G.turnNo>=3){if(G.turnNo%4===1){log('Fire rains on Eternia. The city burns.');await beatOnce('fire');await enHit(A,1,{elem:'Fire'},1);await enHit(B,1,{elem:'Fire'},1);}
+  else{log('The sea climbs over the walls. Water drags at everyone on the front lines.');await beatOnce('flood');await enHit(A,1,{elem:'Water'},1);await enHit(B,1,{elem:'Water'},1);}}
+ if(R.whisper&&G.turnNo>=3&&(G.whisperN||0)<3){const m=A.main;if(m&&alive(m)){G.whisperN=(G.whisperN||0)+1;m.mods.combat=(m.mods.combat||0)+1;log('Marr whispers. Endo\'s grief turns to rage: +1 Combat, and it costs him.');await beatOnce('whisper');await damage(m,1,{});}}
+ if(R.timinfall&&G.turnNo>=5&&!G.timinIn){G.timinIn=1;await beatOnce('timin');sFront(A,'timin');render();}
+ render();return r;};}
+
+/* ---------- chapters ---------- */
+STORY.chapters.push(
+{id:'en1',act:10,free:true,label:'Chapter 1',icon:'endoyoung',bg:'bg_eternia_forest',rules:['story'],title:'The Heir\'s Hunt',place:'The great forest of Eternia',foeName:'Old Thunderhide',fa:'hee',fb:'mu',
+ mainA:'endoyoung',deckA:EN_D1,mainB:'thunderhide',deckB:EN_BEASTS,setup:g=>{sFront(g.players[0],'aelith');},
+ turnBeats:{5:'roar'},
+ beats:{roar:{title:'THE OLD ONE',lines:[['aelith','It is bigger than the stories said. Much bigger.',{name:'Aelith'}],['endoyoung','Then the stories will have to grow. Stay behind me.',{name:'Endo'}]]}},
+ reward:'The hunt is won. Tomorrow, Endo will be crowned.',
+ intro:[
+  [N_,"Long ago, before the High Elves, before the Dwarves, before Humans or Drakul, there was one people on Gaia. They called themselves the Grand Elves.",{place:'The great forest of Eternia',bg:'bg_eternia_forest',music:'forest'}],
+  [N_,"Every Grand Elf was born with a gemstone in their brow, and every gem let them shape the ether. They used it for everything. They used it so much that the ether spilled over and made a whole new realm, and the Fairies were born there."],
+  [N_,"They never grew old. They never fell sick. And in all of history, only one of them had ever been born with a white gem."],
+  ['aelith',"Brother! You're supposed to be hunting, not looking at the clouds.",{name:'Aelith'}],
+  ['endoyoung',"I am hunting. I'm hunting for a reason to go back to the city tomorrow.",{name:'Endo'}],
+  ['aelith',"You get to be crowned Emperor of the whole world. Most people would call that a reason.",{name:'Aelith'}],
+  ['endoyoung',"They don't want an Emperor, Aelith. They want a god. They've built me a temple. Elder Somariel lights candles in front of my old shoes.",{name:'Endo'}],
+  ['aelith',"They are very nice shoes.",{name:'Aelith'}],
+  ['endoyoung',"Asphodeus made us. Not me. Someone should remember that.",{name:'Endo'}],
+  [N_,"The heir's hunt was older than the city. On the night before the crowning, the heir went into the forest with one spear, blessed by Asphodeus, and came back with the oldest beast they could find."],
+  [N_,"The ground shook. Trees leaned out of the way."],
+  ['aelith',"I think the oldest beast has found us first.",{name:'Aelith'}],
+  ['endoyoung',"Old Thunderhide. Good. Let's give the stories something true to say."]],
+ win:[
+  [N_,"Old Thunderhide lay down in the ferns, breathing hard. Endo lowered his spear.",{music:'reflect'}],
+  ['aelith',"You're not going to finish it?",{name:'Aelith'}],
+  ['endoyoung',"It was here before any of us. The hunt says I have to beat it. It doesn't say I have to end it.",{name:'Endo'}],
+  ['aelith',"The Elders will be furious.",{name:'Aelith'}],
+  ['endoyoung',"The Elders will call it a miracle. They call everything I do a miracle. Come on. We have a crowning to sit through."],
+  [N_,"High above the world, in a castle that floated among the stars, an old man in many-coloured robes watched the forest. He was not smiling."]]},
+
+{id:'en2',act:10,seamless:true,label:'Chapter 2',icon:'phoenixgod',bg:'bg_grand_city',rules:['story','cataclysm'],title:'Fire and Flood',place:'The Grand Elven city, on the day of the crowning',foeName:'the Phoenix and the Aquanaut',fa:'hee',fb:'hee',
+ mainA:'endoyoung',deckA:EN_D1,mainB:'aquanaut',deckB:EN_GODS,
+ setup:g=>{sFront(g.players[0],'aelith');sFront(g.players[1],'phoenixgod');g.players[0].gold+=1;
+  g.goal={holdUntil:8,holdWin:'The fire burns out. The water falls back. Endo is still standing.',cantKill:1,cantKillText:'The Aquanaut is a god. Endo\'s spear passes through it like a hand through the sea.'};g.endOnMain=1;},
+ turnBeats:{6:'plea'},
+ beats:{fire:{title:'FIRE',lines:[['grandelder','The towers! The towers are burning! Where is our god? Endo, save us!',{name:'Elder Somariel'}],['endoyoung','I am not a god! I never was! Run!',{name:'Endo'}]]},
+  flood:{title:'FLOOD',lines:[['aelith','The sea is coming over the walls. Endo, the sea is coming over the walls!',{name:'Aelith'}]]},
+  plea:{title:'MERCY',lines:[['grandelder','Asphodeus, forgive us! We forgot you! We are sorry!',{name:'Elder Somariel'}],['endoyoung','He isn\'t listening. Hold the gate. Get the children out.',{name:'Endo'}]]}},
+ reward:'The Grand Elves are gone. Only Endo remains.',
+ intro:[
+  [N_,"The crowning filled every street in the city. Grand Elves came from every corner of the world, singing Endo's name.",{place:'The Grand Elven city',bg:'bg_grand_city',music:'throne'}],
+  ['grandelder',"Children of Eternia! Today we crown not a king, but a god! Bow before Endo, the Alabaster One!",{name:'Elder Somariel'}],
+  ['endoyoung',"Elder, please. Don't. Asphodeus is listening.",{name:'Endo'}],
+  ['grandelder',"Let him listen! Let him see that we have our own god now!",{name:'Elder Somariel'}],
+  [N_,"Far above, the old man in the floating castle turned away from his window. Behind him, two enormous, mindless shapes had been staring at the stars for a very long time."],
+  [N_,"He gave them one command. It was the first command they had heard in an age, and they obeyed it gladly.",{music:'dread'}],
+  [N_,"The Phoenix fell first, a sunrise with wings. Every tower it passed burst into flame. Then the Aquanaut came down into the sea, and the sea stood up."],
+  ['aelith',"Endo! What is that? What are they?",{name:'Aelith'}],
+  ['endoyoung',"Asphodeus's grandchildren. He's sent them for us.",{name:'Endo'}],
+  ['aelith',"Then tell them to stop! You're the Alabaster One! They have to listen to you!",{name:'Aelith'}],
+  ['endoyoung',"Nobody has to listen to me. Get behind me. Everyone who can still run, run for the high gate!"]],
+ win:[
+  [N_,"It took less than a day. The Grand Elves had never needed to learn war. They had never needed to learn anything at all.",{music:'lament'}],
+  [N_,"When it was over, the Phoenix flew out over the ocean, folded its wings, and fell into the deep. The Aquanaut dragged itself into the mountains and buried itself under a thousand tons of rock. Both of them fell asleep where they lay."],
+  [N_,"The city was ash and salt. Endo searched it for three days."],
+  ['endoyoung',"Aelith? Aelith!",{name:'Endo'}],
+  [N_,"He found her staff by the high gate. He did not find her."],
+  ['endoyoung',"Somariel. Father. Mother. Anyone. Please. Anyone.",{name:'Endo'}],
+  [N_,"Nobody answered. Of all the Grand Elves who had ever lived, there was one left."]]},
+
+{id:'en3',act:10,seamless:true,label:'Chapter 3',icon:'marrecho',bg:'bg_ash_shore',rules:['story','whisper'],title:'The Voice in the Black Orb',place:'The ashes of the Grand Elven city',foeName:'the Voice of Marr',fa:'hee',fb:'mu',
+ mainA:'endoyoung',deckA:EN_ALONE,mainB:'marrecho',deckB:EN_SHADOW,setup:g=>{const m=g.players[1].main;if(m)m.mods.life+=2;},
+ turnBeats:{8:'choice'},
+ beats:{whisper:{title:'THE WHISPER',lines:[['marrecho','Feel that? That is what grief is for. Let it burn. Let it carry you.',{name:'The Voice of Marr'}],['endoyoung','Get out of my head.',{name:'Endo'}]]},
+  choice:{title:'THE SPEAR',lines:[['marrecho','My father made you all. He can unmake you. He did. Do you not want to ask him why?',{name:'The Voice of Marr'}],['endoyoung','...Yes. Yes, I do.',{name:'Endo'}]]}},
+ reward:'The spear is forged. Endo goes to the edge of the world.',
+ intro:[
+  [N_,"For a year, Endo did not leave the ruins. The animals of the forest came and sat with him. They did not understand, but they stayed.",{place:'The ashes of the city',bg:'bg_ash_shore',music:'shadow'}],
+  [N_,"Long ago, when the world was made, a black sphere had fallen out of the sky and landed somewhere on Gaia. A god was locked inside it. He was asleep. But he dreamed, and his dreams could talk."],
+  ['marrecho',"Last of the Grand Elves. How lonely you are.",{name:'The Voice of Marr'}],
+  ['endoyoung',"Who's there?",{name:'Endo'}],
+  ['marrecho',"A brother. A son. A prisoner, like you. My name is Marr. My father put me here, the same father who sent the fire and the flood.",{name:'The Voice of Marr'}],
+  ['marrecho',"He killed my sister with a spear, long ago. Did you know that? A black spear. He blamed me, of course. Fathers always do.",{name:'The Voice of Marr'}],
+  ['endoyoung',"Why are you telling me this?",{name:'Endo'}],
+  ['marrecho',"Because a spear like that could reach him. Make one. Write your people's names on it. Climb to his castle and ask him why.",{name:'The Voice of Marr'}],
+  ['endoyoung',"And what do you get?",{name:'Endo'}],
+  ['marrecho',"Me? I only want to watch. Come. Prove you are strong enough to hold it.",{name:'The Voice of Marr'}],
+  [N_,"The shadows in the ruins stood up. They had the faces of everyone he had lost.",{music:'dread'}]],
+ win:[
+  [N_,"When the last shadow broke, Endo was kneeling in the ash with the spear already in his hands. Black shaft, black blade, a mirror of the one that killed Gaia.",{music:'omen'}],
+  [N_,"He covered it in runes, in the names of his people, and cast every spell he knew over the names until they glowed. Then he put on sandals, a loincloth and a bandolier, because nothing else had survived the fire."],
+  ['marrecho',"Magnificent. Go on. The edge of the world is that way.",{name:'The Voice of Marr'}],
+  ['endoyoung',"I'm not doing this for you.",{name:'Endo'}],
+  ['marrecho',"Of course not. Nobody ever does.",{name:'The Voice of Marr'}],
+  [N_,"Endo ran to the very edge of the planet, and kept running, up into the dark, with only the runes to keep him alive."]]},
+
+{id:'en4',act:10,seamless:true,label:'Chapter 4',icon:'asphodeus',bg:'bg_asphodeus_castle',rules:['story'],title:'The Floating Castle',place:'The castle of Asphodeus, among the stars',foeName:'Asphodeus, the Creator',fa:'hee',fb:'mu',
+ mainA:'endoyoung',deckA:EN_ALONE,mainB:'asphodeus',deckB:EN_CREATOR,
+ setup:g=>{const m=g.players[0].main;if(m)m.equip.push(mkCard('blackspear',0));const b=g.players[1].main;if(b)b.mods.life+=2;
+  g.goal={cantKill:1,cantKillText:'The spear touches Asphodeus and does nothing at all. He made the one who made it.',lowWin:'Asphodeus laughs, and lowers his hand. "Enough. Enough! You have courage, little Elf. More than your whole people put together."'};g.endOnMain=1;},
+ turnBeats:{6:'immune'},
+ beats:{immune:{title:'THE CREATOR',lines:[['asphodeus','You know that spear cannot hurt me? It killed my daughter. I made the one who made it. I am rather proud of the craftsmanship, actually.',{name:'Asphodeus'}],['endoyoung','Then I\'ll keep hitting you until you answer me.',{name:'Endo'}]]}},
+ reward:'Asphodeus grants Endo\'s wish. Nothing comes free from a god.',
+ intro:[
+  [N_,"There was a castle floating in the dark between the stars. It had been there since before there was a dark to float in. Nobody had ever knocked.",{place:'The castle of Asphodeus',bg:'bg_asphodeus_castle',music:'prologue'}],
+  [N_,"Endo did not knock. Nobody tried to stop him. He walked across the courtyard and found the Creator of everything sitting on a great throne, winding a clock."],
+  ['asphodeus',"Oh. A visitor. Nobody visits. Sit down, sit down. Mind the spear, you'll scratch the floor.",{name:'Asphodeus'}],
+  ['endoyoung',"You killed my people.",{name:'Endo'}],
+  ['asphodeus',"Technically, my grandchildren did. I merely suggested it. Your people were lighting candles to a boy instead of to me. One does have feelings.",{name:'Asphodeus'}],
+  ['endoyoung',"I begged them to stop! I told them I wasn't a god!",{name:'Endo'}],
+  ['asphodeus',"Yes. I heard. It was very sweet. It also changed nothing.",{name:'Asphodeus'}],
+  ['endoyoung',"Give them back. All of them. Or I'll put this spear through you.",{name:'Endo'}],
+  ['asphodeus',"Ha! Marr's toy. He always did like spears. Very well, little Elf. Let us see how much you mean it.",{name:'Asphodeus'}]],
+ win:[
+  ['asphodeus',"You would really fight the god who made the stars, for a people who forgot him. Hm. I think I like you.",{name:'Asphodeus'}],
+  ['asphodeus',"I will grant your wish. You will have a people again. Not the Grand Elves, I won't make that mistake twice. A smaller kind. Wiser, I hope. Immortal, like you.",{name:'Asphodeus'}],
+  ['endoyoung',"Thank you. Thank you. I don't know what else to say.",{name:'Endo'}],
+  ['asphodeus',"Then don't say anything. Go home. They are waiting for you.",{name:'Asphodeus'}],
+  [N_,"Endo thanked him a hundred times, and a hundred more, and ran back down to Gaia.",{music:'remembrance'}],
+  [N_,"He did not ask what the price was. Asphodeus did not tell him. The new Elves would live forever, but every two hundred years, they would forget everything they had ever known, and start again."]]},
+
+{id:'en5',act:10,seamless:true,label:'Chapter 5',icon:'stonewarden',bg:'bg_dwarf_peaks',rules:['story'],title:'The Mountain Wakes',place:'The mountains at the edge of the new Empire',foeName:'Gharn Stonewarden and the first Dwarves',fa:'hee',fb:'ic',
+ mainA:'endo',deckA:EN_EMPIRE,mainB:'stonewarden',deckB:EN_DWARF,setup:g=>{const m=g.players[1].main;if(m)m.mods.life+=2;},
+ turnBeats:{5:'stone'},
+ beats:{stone:{title:'BORN OF STONE',lines:[['stonewarden','The mountain made us, Elf. The mountain does not bend.',{name:'Gharn Stonewarden'}],['endo','Neither do I. We\'ll see which of us is stubborn enough.',{name:'Endo'}]]}},
+ reward:'The Dwarves are driven back. The war has only begun.',
+ intro:[
+  [N_,"The new Elves were everything Asphodeus had promised. They were bright, and curious, and immortal. They called themselves the High Elves. They called Endo father, and then they called him Emperor.",{place:'The High Elven Empire',bg:'bg_grand_city',music:'lament'}],
+  [N_,"Endo searched every face in the new city for his sister, his parents, his friends. None of them were there. None of them would ever be there."],
+  ['endo',"You tricked me. You gave me strangers and called it a gift.",{name:'Endo'}],
+  [N_,"He raised his spear to the sky and cursed Asphodeus with every word he knew. Far above, the Creator heard every word. He did not like them any more than he had liked the candles."],
+  [N_,"So Asphodeus reached down into the rock of Eternia and made something new: a short, broad, stubborn people, as hard as the mountains they came from. He made them to test the Elves. He made them to want the same land.",{place:'The mountains at the edge of the Empire',bg:'bg_dwarf_peaks',music:'tension'}],
+  ['highelf',"Emperor! The mountain opened! There are people coming out of it, with hammers!",{name:'Imperial scout'}],
+  ['stonewarden',"This valley is ours. The stone told us so. Elves, get off our stone.",{name:'Gharn Stonewarden'}],
+  ['endo',"I didn't ask for this war.",{name:'Endo'}],
+  ['stonewarden',"Nobody asks for a war. You just get one.",{name:'Gharn Stonewarden'}]],
+ win:[
+  ['stonewarden',"Back to the deep! Back! This isn't over, Elf. Stone is patient.",{name:'Gharn Stonewarden'}],
+  [N_,"Gharn was right. The war between the Elves and the Dwarves lasted for hundreds of years.",{music:'reflect'}],
+  ['endo',"He made them to fight us. I can feel it. Every one of them is a curse with a beard.",{name:'Endo'}],
+  [N_,"Endo did not yet understand that a people can be made for a war and still be more than the war. It would take him a very long time to learn it."]]},
+
+{id:'en6',act:10,seamless:true,label:'Chapter 6',icon:'timin',bg:'bg_elven_capital',rules:['story','timinfall'],title:'The Stranger at the Gate',place:'The great gate of the Imperial capital',foeName:'Grundmaw, the Iron Ram',fa:'hee',fb:'ic',
+ mainA:'endo',deckA:EN_D6,mainB:'ironram',deckB:EN_SIEGE,setup:g=>{const m=g.players[1].main;if(m)m.mods.life+=2;},
+ turnBeats:{8:'ram'},
+ beats:{timin:{title:'THE STRANGER',lines:[['timin','I don\'t know whose war this is. But that thing is about to flatten a lot of people who didn\'t start it.',{name:'Timin'}],['endo','Then fight with us, stranger. We\'ll argue about whose war it is afterwards.',{name:'Endo'}]]},
+  ram:{title:'THE GATE',lines:[['highelf','The gate won\'t hold another hit!',{name:'Imperial legionnaire'}],['endo','Then we stop it before the next one.',{name:'Endo'}]]}},
+ reward:'The gate holds. Timin joins the Golden Legion.',
+ intro:[
+  [N_,"Two hundred years after the High Elves were born, the curse came due. In a single night, every High Elf forgot everything.",{place:'The Imperial capital',bg:'bg_elven_capital',music:'lament'}],
+  [N_,"Endo woke to a city full of strangers asking each other's names. His council did not know him. His generals did not know him. His own palace guard drew their swords on him."],
+  ['endo',"So that was the price. Every two hundred years, I lose them all again.",{name:'Endo'}],
+  ['highelf',"Who are you, sir? Are you lost?",{name:'Imperial guard'}],
+  ['endo',"...My name is Endo. I am your Emperor. Let me tell you who you are.",{name:'Endo'}],
+  [N_,"He told them. He told them again two hundred years later, and two hundred years after that. The war with the Dwarves never stopped. The Dwarves, it turned out, remembered everything.",{music:'tension'}],
+  [N_,"Then one morning, a stranger walked up to the great gate. He was short for an Elf, tall for a Dwarf, bronze-skinned and covered in scars. Nobody had ever seen anything like him."],
+  ['timin',"Morning. I was told this is where the fighting is.",{name:'Timin'}],
+  ['highelf',"What are you?",{name:'Imperial guard'}],
+  ['timin',"Hungry, mostly. Good with a sword. You look like you need one.",{name:'Timin'}],
+  [N_,"Behind him, the ground began to shake. Over the hill came something huge, made of iron, pulled by forty Dwarves.",{music:'dread'}],
+  ['endo',"Grundmaw. They've brought the Ram. Everyone to the gate!"]],
+ win:[
+  [N_,"The Iron Ram ground to a halt in front of the gate, smoking. Forty Dwarves dropped their ropes and ran.",{music:'intrigue'}],
+  ['endo',"You fought well, stranger. Better than my legion. What are you?",{name:'Endo'}],
+  ['timin',"Honestly? I don't know. My mother was a Dwarf. My father was an Elf. There are a few of us, up north, hiding. We call ourselves Human.",{name:'Timin'}],
+  ['endo',"Half Dwarf. You fought your own mother's people.",{name:'Endo'}],
+  ['timin',"I fought the people trying to knock down a gate with families behind it. I'd have done the same from the other side.",{name:'Timin'}],
+  [N_,"Endo made him a general of the Golden Legion that same day. It was the first time in five hundred years that Endo had laughed."]]},
+
+{id:'en7',act:10,seamless:true,label:'Chapter 7',icon:'dwarfking',bg:'bg_war_halls',rules:['story'],title:'The Golden Dove',place:'The Dwarven mountain halls',foeName:'King Thrumvar Deepforge',fa:'hee',fb:'ic',
+ mainA:'endo',deckA:EN_D6,mainB:'dwarfking',deckB:EN_DWARF,
+ setup:g=>{sFront(g.players[0],'timin');const m=g.players[1].main;if(m)m.mods.life+=2;
+  g.goal={holdUntil:12,holdWin:'A Dwarf in a leather apron walks into the middle of the battle, carrying something that shines like the sun.'};},
+ turnBeats:{8:'dove'},
+ beats:{dove:{title:'THE SMITH',lines:[['heltrepsmith','STOP! Both of you! Stop it, you old fools!',{name:'Heltrep'}],['dwarfking','Heltrep? Get off my battlefield!',{name:'King Thrumvar'}],['heltrepsmith','It\'s not yours. It\'s full of my nephews.',{name:'Heltrep'}]]}},
+ reward:'Peace between the Elves and the Dwarves.',
+ intro:[
+  [N_,"Three hundred years after the war began, the Elves finally marched into the mountains themselves.",{place:'The Dwarven mountain halls',bg:'bg_war_halls',music:'tension'}],
+  ['timin',"Your Majesty, this is a bad idea. In their halls, every wall is on their side.",{name:'Timin'}],
+  ['endo',"Every wall in Eternia is on their side, Timin. They're made of the same stone.",{name:'Endo'}],
+  ['endo',"Three hundred years. I've buried more legionnaires than there are stars. And every two hundred years my people forget the dead, and I have to remember them alone.",{name:'Endo'}],
+  ['timin',"Then let's end it. One way or another.",{name:'Timin'}],
+  [N_,"King Thrumvar Deepforge was waiting in his great hall, with every axe in the mountain behind him."],
+  ['dwarfking',"Endo. You came yourself. I'm almost flattered.",{name:'King Thrumvar'}],
+  ['endo',"Thrumvar. Do you remember why we started this?",{name:'Endo'}],
+  ['dwarfking',"...Doesn't matter. We've come too far to stop.",{name:'King Thrumvar'}],
+  ['endo',"That is exactly what I was afraid you'd say."]],
+ win:[
+  [N_,"The smith's name was Heltrep, and he was the greatest maker of weapons who had ever lived. He had not brought a weapon. He had gathered every piece of gold he could find and spent a year shaping it into a single, perfect dove.",{music:'remembrance'}],
+  ['heltrepsmith',"For you, Elf king. Every coin in this is a soldier's pay that won't need paying. Please. Take it, and stop.",{name:'Heltrep'}],
+  [N_,"Endo held the golden dove for a long time. He thought about the floating castle, and the black spear, and the voice in the orb that had told him to hate."],
+  ['endo',"Asphodeus made your people to be my enemy. I believed him for three hundred years. I don't think I believe him anymore.",{name:'Endo'}],
+  ['endo',"Thrumvar. I'm tired. Aren't you tired?",{name:'Endo'}],
+  ['dwarfking',"...Down to my boots, Elf. Down to my boots.",{name:'King Thrumvar'}],
+  [N_,"The war ended that day. The Dwarves went back into their mountains and stayed there for thousands of years. Heltrep came to the Elven capital and never left. He made the Golden Legion's armour, and he said it was the only armour he ever made that he hoped nobody would need.",{music:'celebration'}]]},
+
+{id:'en8',act:10,seamless:true,label:'Chapter 8',icon:'draconis',bg:'bg_drakul_swamp',rules:['story'],title:'The Rainbow Dragon',place:'The southern swamps, where the Drakul were born',foeName:'Draconis, the Rainbow Dragon',fa:'hee',fb:'mu',
+ mainA:'endo',deckA:EN_D8,mainB:'draconis',deckB:EN_DRAKUL,
+ setup:g=>{sFront(g.players[0],'timin');const m=g.players[1].main;if(m)m.mods.life+=1;
+  g.goal={holdUntil:14,holdWin:'Draconis watches the Elves hold the line for one more day, and then one more. At last she calls her children back.',cantKill:1,cantKillText:'Draconis was born from the womb of Gaia herself. A spear will not end her.',lowWin:'Draconis folds her great rainbow wings and looks at Endo for a long, long time.'};g.endOnMain=1;},
+ turnBeats:{6:'curious'},
+ beats:{curious:{title:'DRACONIS',lines:[['draconis','You are not what my children told me, little Emperor. You fight like someone who would rather not.',{name:'Draconis'}],['endo','I would rather not. I have done enough of it to know.',{name:'Endo'}]]}},
+ reward:'Act complete: Endo, the Last Grand Elf. A legend begins.',
+ intro:[
+  [N_,"Far to the south of Eternia lay a single great island of tropical swamp. There, where Gaia's sleeping womb still lay, the earth had spasmed and given up a great egg.",{place:'The southern swamps',bg:'bg_drakul_swamp',music:'omen'}],
+  [N_,"Out of the egg came Draconis, the rainbow dragon. Out of Draconis came the Drakul: a people of scales who could become dragons when they chose. For centuries they waited. Then they came north."],
+  ['timin',"Six legions lost in a month. They're not just soldiers, Majesty. They turn into dragons. Actual dragons.",{name:'Timin'}],
+  ['heltrepsmith',"I've made shields that'll stop dragonfire. Not many. Enough for the front line, if the front line doesn't do anything stupid.",{name:'Heltrep'}],
+  ['endo',"The front line is going to be me. I'm going to see their mother.",{name:'Endo'}],
+  ['timin',"Of course you are.",{name:'Timin'}],
+  [N_,"The swamp steamed. Something vast moved under the trees, every colour at once."],
+  ['draconis',"So. The Elf who climbed to the stars and argued with Asphodeus. Everyone talks about you, you know. Even in the swamp.",{name:'Draconis'}],
+  ['endo',"Call back your children, Draconis. I've seen enough of my people die for a god's game.",{name:'Endo'}],
+  ['draconis',"A god's game? Little Emperor, the whole world is a god's game. The only question is whether you are any good at it.",{name:'Draconis'}]],
+ win:[
+  ['draconis',"You could have struck me again. You didn't.",{name:'Draconis'}],
+  ['endo',"I've held a spear that killed a goddess. I'm done with spears that kill goddesses.",{name:'Endo'}],
+  ['draconis',"...How interesting you are. I will call them back. For now. My children will want this world someday, and someday they will try again. But not while you are on that throne.",{name:'Draconis'}],
+  [N_,"Endo ruled for a very long time after that. He grew wise. He grew fond of his forgetful, foolish, beautiful people, and he learned to love peace, even though the people he was born with had been taken from him.",{place:'The Imperial palace, many years later',bg:'bg_elven_capital',music:'reflect'}],
+  [N_,"And then, one quiet night, a hooded stranger slipped into the palace.",{music:'tension'}],
+  ['hooded',"For the one who dreams in the dark.",{name:'A hooded stranger'}],
+  [N_,"Nobody ever learned who sent the knife. When the Empire fell apart without him, only the House of Force tried to hold it together, and it could not.",{music:'lament'}],
+  [N_,"But Endo did not go into the dark. A light came down for him, warm and gold, and in the light stood a tall man with a bright smile.",{music:'prologue'}],
+  ['avodentnpc',"I watched you, Endo. You came to the stars with a spear full of hate, and you left the world with a dove in your hands. Not many learn that. Will you come and help me teach it?",{name:'Avodent'}],
+  ['endo',"Will I remember them? All of them?",{name:'Endo'}],
+  ['avodentnpc',"Every one.",{name:'Avodent'}],
+  [N_,"So Endo, the last Grand Elf, became a Demi-God, the Lord of Elves and the first of Avodent's enforcers.",{music:'legend'}],
+  [N_,"They say that when a hero stands alone at the edge of a hard choice, sometimes a tall Elf with silver hair stands beside them for a moment. He never stays long. He always asks the same thing: whether they are sure the enemy is really the enemy."]]}
+);
+
+/* ---------- music: [intro, win, battle] ---------- */
+Object.assign(STORY_MUSIC,{en1:['forest','reflect','skirmish'],en2:['throne','lament','colossus'],en3:['shadow','omen','dread'],en4:['prologue','remembrance','boss'],
+ en5:['lament','reflect','clash'],en6:['lament','intrigue','battle'],en7:['tension','celebration','colossus'],en8:['omen','legend','boss']});
+
+/* ---------- cutscenes ---------- */
+(function(){const C=id=>STORY.chapters.find(c=>c.id===id);
+ const add=(id,o)=>{const c=C(id);CUTS[id]={scene:o.scene,intro:sCut(o.scene,o.cast,c.intro,o.ix)};if(c.win&&c.win.length)CUTS[id].win=sCut(o.wscene||o.scene,o.wcast||o.cast,c.win,o.wx);};
+ add('en1',{scene:'vision_past',cast:[],ix:{0:[['on','g1',40,1,'grandelf'],['on','g2',150,-1,'grandelf']],1:[['fx','sparkle',40,60],['fx','sparkle',150,60]],2:[['on','endoyoung',96,1],['fx','sparkle',96,58]],
+   3:[['scene','forest'],['on','aelith',40,1],['on','endoyoung',96,-1]],7:[['face','endoyoung',1]],10:[['shake']],11:[['on','thunderhide',230,-1],['walk','thunderhide',160],['shake']]},
+  wcast:[['endoyoung',96,1],['aelith',70,1]],wx:{0:[['on','thunderhide',150,-1],['down','thunderhide']],5:[['scene','starvault'],['on','asphodeus',96,-1]]}});
+ add('en2',{scene:'vision_past',cast:[['grandelder',130,-1],['endoyoung',96,1],['aelith',70,1],['g1',30,1,'grandelf'],['g2',170,-1,'grandelf']],ix:{4:[['scene','starvault'],['on','asphodeus',96,-1],['on','phoenixgod',40,1],['on','aquanaut',150,-1]],
+   6:[['scene','vision_past'],['on','endoyoung',96,1],['on','aelith',70,1],['shake'],['fx','boom',150,40],['fx','boom',40,50]],10:[['shake'],['fx','boom',120,30]]},
+  wscene:'ruins',wcast:[['endoyoung',96,1]],wx:{1:[['shake']],4:[['fx','sparkle',130,80]],5:[['face','endoyoung',-1]],6:[['down','endoyoung']]}});
+ add('en3',{scene:'ruins',cast:[['endoyoung',96,1,'endoyoung']],ix:{2:[['scene','shadowrealm'],['on','endoyoung',96,1]],3:[['face','endoyoung',-1]],10:[['shake'],['on','s1',30,1,'wraith'],['on','s2',160,-1,'wraith']]},
+  wscene:'shadowrealm',wcast:[['endoyoung',96,1,'endodark']],wx:{0:[['fx','hex',100,60]],1:[['fx','hex',96,50]],5:[['run','endoyoung',240]]}});
+ add('en4',{scene:'starvault',cast:[['endoyoung',20,1,'endodark']],ix:{1:[['scene','throne'],['on','endoyoung',20,1,'endodark'],['walk','endoyoung',80],['on','asphodeus',150,-1]],7:[['walk','endoyoung',110]]},
+  wscene:'throne',wcast:[['endoyoung',100,1,'endodark'],['asphodeus',150,-1]],wx:{1:[['fx','sparkle',100,60]],4:[['run','endoyoung',-40]],5:[['set','dawn',true]]}});
+ add('en5',{scene:'vision_past',cast:[['endo',96,1],['h1',40,1,'highelf'],['h2',150,-1,'highelf']],ix:{1:[['walk','endo',130],['face','endo',-1]],3:[['fx','sparkle',96,20],['shake']],
+   4:[['scene','hill'],['on','stonewarden',230,-1],['on','d1',250,-1,'dwarf'],['on','d2',270,-1,'dwarf'],['walk','stonewarden',150],['walk','d1',170],['walk','d2',186],['on','endo',60,1],['on','h1',30,1,'highelf']]},
+  wscene:'hill',wcast:[['endo',80,1],['h1',50,1,'highelf']],wx:{0:[['on','stonewarden',150,-1],['run','stonewarden',240]],2:[['face','endo',-1]]}});
+ add('en6',{scene:'throne',cast:[['endo',96,1],['h1',150,-1,'highelf']],ix:{2:[['down','endo'],['up','endo']],3:[['walk','h1',120]],
+   5:[['scene','gates'],['on','endo',60,1],['on','h1',40,1,'highelf']],6:[['on','timin',230,-1],['walk','timin',130]],10:[['shake'],['on','ironram',260,-1],['walk','ironram',200]]},
+  wscene:'gates',wcast:[['endo',80,1],['timin',120,-1]],wx:{0:[['on','ironram',180,-1],['fx','smoke',180,70]]}});
+ add('en7',{scene:'tunnels',cast:[['endo',60,1],['timin',30,1],['h1',10,1,'highelf']],ix:{5:[['on','dwarfking',160,-1],['on','d1',180,-1,'dwarf'],['on','d2',140,-1,'dwarf']],7:[['walk','endo',90]]},
+  wcast:[['endo',80,1],['timin',50,1],['dwarfking',150,-1]],wx:{0:[['on','heltrepsmith',230,-1],['walk','heltrepsmith',120],['fx','sparkle',115,70]],2:[['fx','sparkle',100,60]],6:[['scene','courtyard'],['on','endo',80,1],['on','timin',50,1],['on','dwarfking',150,-1],['on','heltrepsmith',120,-1]]}});
+ add('en8',{scene:'deep',cast:[['endo',70,1],['timin',40,1],['heltrepsmith',100,1]],ix:{1:[['on','k1',170,-1,'drakul'],['on','k2',190,-1,'drakul']],6:[['shake']],7:[['off','k1',1],['off','k2',1],['on','draconis',160,-1],['fx','sparkle',160,40]]},
+  wscene:'deep',wcast:[['endo',90,1],['draconis',150,-1]],wx:{2:[['off','draconis',1]],3:[['scene','throne'],['on','endo',120,-1]],4:[['set','dawn',false],['on','hooded',-20,1],['walk','hooded',90]],5:[['hit','endo'],['down','endo']],6:[['off','hooded',-1]],
+   7:[['scene','starvault'],['on','endoghost',96,1],['on','avodentnpc',150,-1],['fx','sparkle',150,40]],10:[['fx','sparkle',96,40],['fx','sparkle',150,40]],11:[['scene','vision_past'],['on','endoghost',96,1],['fx','sparkle',96,50]]}});
+})();
+
 /* ============ Dungeon Crawl mode ============ */
 /* A random maze run: draft a deck, explore a fogged grid, fight random enemy decks, open hidden treasures, survive traps,
    reach the exit to bank your score (or descend a floor and risk it all). Scores go to a local top ten and a shared Hall of Fame. */
@@ -8180,7 +8509,7 @@ async function dlyLoad(){DC.dly='loading';DC.dlyErr=null;render();const d=dayKey
 /* ============ Difficulty smoothing (v0.54) ============ */
 /* Story battles that ran well above the rest of their act in testing get a quiet assist on Easy and Normal.
    Each level: your leader +2 Life and +1 starting gold, the enemy leader -1 Life (never below 3). Hard is untouched. */
-const STORY_ASSIST={"sv6":2,"sv8":2,"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2};
+const STORY_ASSIST={"sv6":3,"sv8":2,"a1":1,"a4":3,"a4r":4,"a4s":1,"a5":2,"b1":3,"b10":1,"b11":2,"b2":3,"b3":2,"b4":4,"b6":2,"b7":3,"b8":1,"b9":3,"d2":1,"d8":3,"f3":1,"f6":1,"f8":3,"sr2":5,"sr4":2,"tk2":3,"tt3":2,"sv2":1,"en1":1,"en2":3,"en3":1,"en5":2,"en8":3};
 const STORY_ASSIST_EASY={"b9":2,"b11":2};
 function assistLevel(id,d){return d==='hard'?0:(STORY_ASSIST[id]||0)+(d==='easy'?1+(STORY_ASSIST_EASY[id]||0):0);}
 function applyAssist(g,n){if(!n)return;const A=g.players[0],B=g.players[1];if(A.main)A.main.mods.life+=2*n;A.gold+=n;
@@ -8209,6 +8538,8 @@ function modeDiffBar(){return `<div class="diffbar"><div class="pick" style="mar
 
 /* rewards for the Saviors campaign */
 if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[9])STORY_REWARDS[9]=[['frostcapt',1],['tidecaller',2],['cinderwing',3]];
+
+if(typeof STORY_REWARDS!=='undefined'&&!STORY_REWARDS[10])STORY_REWARDS[10]=[['endoyoung',1],['heltrepsmith',1],['dwarfking',2],['draconis',3]];
 
 /* ============ Live online matches ============
    The host's device runs the game. The guest's device shows the host's game from the guest's side of the table and sends its moves back.
