@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Gaia Saga Legends</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14142a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gaia Saga"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="description" content="Gaia Saga Legends: a retro anime fantasy-steampunk card game.">
+<title>Gaia Saga Legends</title><script src="vendor/firebase-app-compat.js"></script><script src="vendor/firebase-auth-compat.js"></script><script src="vendor/firebase-firestore-compat.js"></script><script src="firebase-shim.js"></script><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#14142a"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Gaia Saga"><link rel="apple-touch-icon" href="icons/icon-180.png"><link rel="icon" href="icons/icon-192.png"><meta name="description" content="Gaia Saga Legends: a retro anime fantasy-steampunk card game.">
 <script>window.GSL_STANDALONE=true;if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));</script>
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -5162,7 +5162,7 @@ const cardBack=()=>CUSTOM_ART.cardback||(BUNDLED_ART.cardback?artU(BUNDLED_ART.c
 
 /* ============ Save and load ============ */
 /* Slots: auto (start of each of your turns) and three manual slots. Saved in this browser, and to your
-   Claude account when available (so saves follow you between devices). Save files can be exported and imported. */
+   game account when online (so saves follow you between devices). Save files can be exported and imported. */
 const SLOTS=['auto','s1','s2','s3'];
 const SLOTNAME={auto:'Autosave',s1:'Slot 1',s2:'Slot 2',s3:'Slot 3'};
 const CLOUD={db:null,uid:null,ready:false,q:{}};
@@ -5209,7 +5209,7 @@ async function autoSave(){if(canSave()){HAS_AUTO=true;await writeSlot('auto');}}
 async function openSaveMenu(){
  if(!canSave()){flashMsg('You can save during your own turn, when nothing is happening.');return;}
  const recs={};for(const s of SLOTS.slice(1))recs[s]=await readSlot(s);
- const pick=await new Promise(res=>showModal(`<div class="mt">Save Game</div><div class="dim" style="font-size:14px">${CLOUD.ready?'Saved to this browser and your Claude account.':'Saved in this browser.'}</div>`,
+ const pick=await new Promise(res=>showModal(`<div class="mt">Save Game</div><div class="dim" style="font-size:14px">${CLOUD.ready?'Saved to this device and your game account.':'Saved in this browser.'}</div>`,
   [...SLOTS.slice(1).map(s=>({label:`Save to ${SLOTNAME[s]}`,note:recs[s]?`Replaces: ${recs[s].label} (${ago(recs[s].when)})`:'Empty',fn:()=>{closeModal();res(s);}})),
    {label:'Export save file',note:'Download this game as a file you can keep or move',fn:()=>{closeModal();res('export');}},
    {label:'Cancel',cls:'dim',fn:()=>{closeModal();res(null);}}]));
@@ -7071,7 +7071,7 @@ async function dcHallPost(entry){try{const db=await dcHallDb(),uid=await dcUid()
  if(old&&+old.score>=entry.score)return;await ref.set({ini:entry.ini,score:entry.score,lead:entry.lead,fac:entry.fac,floor:entry.floor,ts:entry.ts});DC.hall=null;if(DC.view==='scores'&&DC.lbTab==='hall')dcHallLoad();}catch(e){}}
 async function dcHallLoad(){DC.hall='loading';DC.hallErr=null;render();
  const tm=setTimeout(()=>{if(DC.hall==='loading'){DC.hall=[];DC.hallErr='The Hall of Fame cannot be reached right now.';render();}},10000);
- try{const db=await dcHallDb();if(!db){clearTimeout(tm);DC.hall=[];DC.hallErr='The shared Hall of Fame is coming soon to this version.';render();return;}
+ try{const db=await dcHallDb();if(!db){clearTimeout(tm);DC.hall=[];DC.hallErr='The shared Hall of Fame needs an internet connection.';render();return;}
   const q=await db.collection('dchall').orderBy('score','desc').limit(10).get();clearTimeout(tm);
   DC.hall=q.docs.map(d=>d.data()).filter(x=>x&&typeof x.score==='number').map(x=>({ini:String(x.ini||'???').replace(/[^A-Z0-9?]/gi,'').slice(0,3).toUpperCase(),score:Math.max(0,Math.floor(x.score)),lead:CARDS[x.lead]?x.lead:null,floor:+x.floor||1}));render();}
  catch(e){clearTimeout(tm);DC.hall=[];DC.hallErr='The Hall of Fame cannot be reached right now.';render();}}
@@ -7844,7 +7844,7 @@ function dlyStart(){const d=dayKey(),st=dlyState(),P=dlyParty(d),ranked=!st.star
 async function dlyPost(e){try{const db=await dcHallDb(),uid=await dcUid();if(!db||!uid)return;await db.doc('daily/'+uid).set({ini:e.ini,score:e.score,lead:e.lead,floor:e.floor,date:e.date,ts:e.ts});DC.dly=null;}catch(err){}}
 async function dlyLoad(){DC.dly='loading';DC.dlyErr=null;render();const d=dayKey();
  const tm=setTimeout(()=>{if(DC.dly==='loading'){DC.dly=[];DC.dlyErr='The daily board cannot be reached right now.';render();}},10000);
- try{const db=await dcHallDb();if(!db){clearTimeout(tm);DC.dly=[];DC.dlyErr='The daily board is coming soon to this version.';render();return;}
+ try{const db=await dcHallDb();if(!db){clearTimeout(tm);DC.dly=[];DC.dlyErr='The daily board needs an internet connection.';render();return;}
   const q=await db.collection('daily').orderBy('score','desc').limit(200).get();clearTimeout(tm);
   DC.dly=q.docs.map(x=>x.data()).filter(x=>x&&x.date===d&&typeof x.score==='number').slice(0,10).map(x=>({ini:String(x.ini||'???').replace(/[^A-Z0-9?]/gi,'').slice(0,3).toUpperCase(),score:Math.max(0,Math.floor(x.score)),lead:CARDS[x.lead]?x.lead:null,floor:+x.floor||1}));render();}
  catch(e){clearTimeout(tm);DC.dly=[];DC.dlyErr='The daily board cannot be reached right now.';render();}}
@@ -7911,9 +7911,9 @@ function mpArgIn(v){if(v==null||typeof v!=='object')return v;if(Array.isArray(v)
  if(v.__u!=null)return findUnit(v.__u);if(v.__c!=null)return mpFindCard(v.__c);if(v.__p!=null)return G.players[1-v.__p];
  const o={};for(const k in v)o[k]=mpArgIn(v[k]);return o;}
 /* ---------- host ---------- */
-async function mpHost(){const db=await mpDb();if(!db){MP.err='Online play is coming soon to this version, with this game opened from Claude.';render();return;}
+async function mpHost(){const db=await mpDb();if(!db){MP.err='Online play needs an internet connection.';render();return;}
  MP.role='host';MP.code=mpCode();MP.status='waiting';MP.err='';MP.seq=0;MP.lastCmd=0;MP.asks={};MP.started=false;MP.peer=null;
- try{await db.doc('mpg/'+MP.code.toLowerCase()).set({hello:null,cmds:[],ans:null,ts:Date.now()});await db.doc('mp/'+MP.code.toLowerCase()).set({status:'waiting',host:MP.name,seq:0,ts:Date.now()});}catch(e){MP.err='Could not open a match room. You may need edit access to this game.';MP.role=null;render();return;}
+ try{await db.doc('mpg/'+MP.code.toLowerCase()).set({hello:null,cmds:[],ans:null,ts:Date.now()});await db.doc('mp/'+MP.code.toLowerCase()).set({status:'waiting',host:MP.name,seq:0,ts:Date.now()});}catch(e){MP.err='Could not open a match room. Check your internet connection.';MP.role=null;render();return;}
  const un=db.doc('mpg/'+MP.code.toLowerCase()).onSnapshot(s=>{if(!s.exists)return;mpHostIn(s.data()||{});},()=>{});MP.unsub.push(un);
  MP.hb=setInterval(()=>{if(MP.role==='host')mpPush(true);},8000);render();}
 function mpHostIn(d){MP.peerTs=Date.now();
@@ -7957,11 +7957,11 @@ async function mpExec(c){if(!G||G.over)return;const P=G.players[1];const A=x=>mp
 {const _lg=log;log=function(s){if(G&&G.mp&&G.mp.role==='host'&&typeof s==='string'){const n=G.players[0].name;s=s.replace(/^Victory! /,n+' wins! ').replace(/^Defeat\. /,G.players[1].name+' wins! ').replace(/^You lead /,n+' leads ').replace(/^You rolled higher and go/,n+' rolled higher and goes').replace(/^You draw ([^.]+)\./,n+' draws a card.').replace(/\bYou (lose|gain|pay|draw|discard|play|set) /g,(m,v)=>`${n} ${v}s `);}return _lg(s);};}
 /* ---------- guest ---------- */
 async function mpJoin(code){code=String(code||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);if(code.length!==4){flashMsg('Enter the 4-character match code.');return;}
- const db=await mpDb();if(!db){MP.err='Online play is coming soon to this version, with this game opened from Claude.';render();return;}
+ const db=await mpDb();if(!db){MP.err='Online play needs an internet connection.';render();return;}
  MP.role='guest';MP.code=code;MP.status='joining';MP.err='';MP.cmdId=0;MP.cmds=[];MP.ans=null;MP.lastSeq=0;const me=mpArmy();
  try{const s=await db.doc('mp/'+code.toLowerCase()).get();if(!s.exists||(s.data()||{}).status!=='waiting'){MP.err='No open match with that code. Check the code with the host.';MP.role=null;render();return;}
   await db.doc('mpg/'+code.toLowerCase()).set({hello:{name:MP.name||'Guest',fac:me.fac,lead:me.lead,deck:me.deck||FACTIONS[me.fac].deck,hero:me.hero},cmds:[],ans:null,ts:Date.now()});}
- catch(e){MP.err='Could not join. You may need the host to share this game with you at a level that can make changes (not view only).';MP.role=null;render();return;}
+ catch(e){MP.err='Could not join. Check the code and your internet connection.';MP.role=null;render();return;}
  const un=db.doc('mp/'+code.toLowerCase()).onSnapshot(s=>{if(!s.exists)return;mpGuestIn(s.data()||{});},()=>{});MP.unsub.push(un);
  MP.hb=setInterval(()=>{if(MP.role==='guest')mpGuestPush();},8000);render();}
 function mpGuestIn(d){MP.peerTs=Date.now();if((d.seq||0)<(MP.lastSeq||0))return;MP.lastSeq=d.seq||0;
@@ -8000,7 +8000,7 @@ function mpLeave(){MP.unsub.forEach(f=>{try{f();}catch(e){}});MP.unsub=[];clearI
 /* ---------- screens ---------- */
 function mpLobbyHTML(){const me=mpArmy(),d=CARDS[me.lead];
  const head=`<div class="dc"><div class="dct">ONLINE<br>MATCH</div>`;
- if(MP.role==='host'&&MP.status==='waiting')return head+`<div class="dcs">Your match code</div><div class="mpcode">${MP.code}</div><div class="dcs">Tell your opponent this code. They open Gaia Saga Legends from Claude, tap <b>Online Match</b>, and enter it. The match starts as soon as they join.</div><div class="dcs">Waiting for your opponent...</div><button class="btn" data-a="mpcancel">Cancel</button></div>`;
+ if(MP.role==='host'&&MP.status==='waiting')return head+`<div class="dcs">Your match code</div><div class="mpcode">${MP.code}</div><div class="dcs">Tell your opponent this code. They open Gaia Saga Legends, tap <b>Online Match</b>, and enter it. The match starts as soon as they join.</div><div class="dcs">Waiting for your opponent...</div><button class="btn" data-a="mpcancel">Cancel</button></div>`;
  if(MP.role==='guest')return head+`<div class="dcs">Joining match <b>${mpEsc(MP.code)}</b>... waiting for the host to start.</div><button class="btn" data-a="mpcancel">Cancel</button></div>`;
  return head+`<div class="dcs">Play a live match against a friend on their own device. One of you hosts and shares a 4-character code; the other joins with it.</div>
  <label class="hel" style="margin:6px auto">Your name<input id="mpname" maxlength="16" value="${mpEsc(MP.name)}" placeholder="Name your opponent will see"></label>
@@ -8009,7 +8009,7 @@ function mpLobbyHTML(){const me=mpArmy(),d=CARDS[me.lead];
  ${MP.err?`<div class="dcs" style="color:#ff9a9a">${mpEsc(MP.err)}</div>`:''}
  <button class="btn big dcb" data-a="mphost">Host a match</button>
  <div class="mpjoin"><input id="mpcode" maxlength="4" placeholder="CODE" autocomplete="off"><button class="btn" data-a="mpjoin">Join</button></div>
- <div class="dcs" style="font-size:11px;line-height:1.4">Both players must open this game from Claude while signed in. Your opponent needs the game shared with them at a level that can make changes, not view only. The host's device runs the match, so the host should keep the game open until it ends.</div>
+ <div class="dcs" style="font-size:11px;line-height:1.4">Both players need an internet connection. Send your friend the game link so they can join. The host's device runs the match, so the host should keep the game open until it ends.</div>
  <button class="btn" data-a="again">Back to title</button></div>`;}
 (function(){const s=document.createElement('style');s.textContent=`.mpcode{font-family:'Press Start 2P',monospace;font-size:28px;color:#ffe060;letter-spacing:8px;margin:10px auto;padding:10px 16px;border:3px solid #c8a040;display:inline-block;background:#14142a}.mpjoin{display:flex;gap:6px;justify-content:center;margin:8px auto}.mpjoin input{width:110px;font-size:18px;text-transform:uppercase;text-align:center;letter-spacing:4px;background:#0a0a18;color:#ffe060;border:2px solid #556}.mpbar{position:fixed;top:0;left:0;right:0;background:#2a1a3acc;color:#e8d8ff;font-size:10px;text-align:center;padding:2px;z-index:50;pointer-events:none}`;document.head.appendChild(s);})();
 {const _r5=render;render=function(){if(UI.screen==='mp'){const app=document.getElementById('app');app.innerHTML=mpLobbyHTML();try{musicSync();}catch(e){}return;}
@@ -8088,10 +8088,17 @@ if(typeof dcLs!=='undefined'){const _set=dcLs.set;dcLs.set=function(k,v){_set.ca
 {const _t5=titleHTML;titleHTML=function(){const h=_t5();if(!CLOUD.ready)return h;return h+`<div style="text-align:center;font-size:10px;color:#7fbf9f;margin:6px 0 10px">&#9729; ${SYNC.ok?'Progress synced to your account':'Syncing progress...'}</div>`;};}
 
 </script>
-<script>
-(function(){const T=()=>{if(typeof titleHTML!=='function'){return setTimeout(T,50);}
- const _t=titleHTML;titleHTML=function(){return _t().replace('<button data-a="mp">Online Match</button>','');};
- if(typeof dcMenuHTML==='function'){const _m=dcMenuHTML;dcMenuHTML=function(){return _m().replace('<button class="btn" data-a="dlyboard">Today\'s board</button>','').replace('Your first run each day goes on the daily board. ','');};}
+<script>(function(){const T=()=>{if(typeof titleHTML!=='function'||typeof storyClick!=='function')return setTimeout(T,50);
+ const _t=titleHTML;titleHTML=function(){const i=window.GSL_FB&&GSL_FB.info();let row;
+  if(!navigator.onLine||(window.GSL_FB&&GSL_FB.failed&&!i))row='Offline: playing on this device';
+  else if(!i)row='Connecting...';
+  else if(i.guest)row='Playing as a guest <button data-a="fbgoogle" style="font-size:10px;padding:2px 6px;margin-left:4px">Sign in with Google</button>';
+  else row=`Signed in as ${String(i.name).replace(/[&<>"']/g,'')} <button data-a="fbout" style="font-size:10px;padding:2px 6px;margin-left:4px">Sign out</button>`;
+  return _t()+`<div style="text-align:center;font-size:10px;color:#aab;margin:0 0 12px">${row}</div>`;};
+ const _sc=storyClick;storyClick=function(a,id){
+  if(a==='fbgoogle'){GSL_FB.google().catch(e=>flashMsg(e&&e.code==='auth/operation-not-allowed'?'Google sign-in is not turned on for this game yet.':e&&e.code==='auth/popup-closed-by-user'?'Sign-in was cancelled.':'Sign-in did not work. Check your connection and try again.'));return true;}
+  if(a==='fbout'){showModal('<div class="mt">SIGN OUT?</div><div class="mdc">Your progress stays on this device. Sign in again to sync it.</div>',[{label:'Sign out',fn:()=>{closeModal();GSL_FB.signOut();}},{label:'Cancel',cls:'dim',fn:closeModal}]);return true;}
+  return _sc(a,id);};
  if(typeof render==='function')render();};T();})();
 </script></body>
 </html>
