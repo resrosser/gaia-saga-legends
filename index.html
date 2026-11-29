@@ -9816,6 +9816,191 @@ if(typeof dcLs!=='undefined'){const _set=dcLs.set;dcLs.set=function(k,v){_set.ca
 /* status on the title screen */
 {const _t5=titleHTML;titleHTML=function(){const h=_t5();if(!CLOUD.ready)return h;return h+`<div style="text-align:center;font-size:10px;color:#7fbf9f;margin:6px 0 10px">&#9729; ${SYNC.ok?'Progress synced to your account':'Syncing progress...'}</div>`;};}
 
+/* ============ Gold, booster packs, foil cards and card backs ============ */
+/* Packs never lock anything that is free today: Story Packs unlock story-only cards (the same ones story wins give),
+   Foil Packs give shiny versions of any playable card, and card backs are cosmetic. */
+const WALLET=(()=>{const d={g:0,t:0,welcome:0,day:''};try{return Object.assign(d,JSON.parse(localStorage.getItem('gsl_wallet')||'{}'));}catch(e){return d;}})();
+const FOILS=(()=>{try{return new Set(JSON.parse(localStorage.getItem('gsl_foils')||'[]'));}catch(e){return new Set();}})();
+const BACKS=(()=>{const d={own:['classic'],on:'classic'};try{return Object.assign(d,JSON.parse(localStorage.getItem('gsl_backs')||'{}'));}catch(e){return d;}})();
+function walletSave(){WALLET.t=Date.now();try{localStorage.setItem('gsl_wallet',JSON.stringify(WALLET));}catch(e){}if(typeof syncSoon==='function')syncSoon();}
+function foilSave(){try{localStorage.setItem('gsl_foils',JSON.stringify([...FOILS]));}catch(e){}if(typeof syncSoon==='function')syncSoon();}
+function backSave(){try{localStorage.setItem('gsl_backs',JSON.stringify(BACKS));}catch(e){}if(typeof syncSoon==='function')syncSoon();}
+function addGold(n){n=Math.max(0,Math.round(n));if(n){WALLET.g+=n;walletSave();}return n;}
+function spendGold(n){if(WALLET.g<n)return false;WALLET.g-=n;walletSave();return true;}
+const GOLD_ICON='<span class="gcoin"></span>';
+const fmtGold=n=>`${GOLD_ICON}${n.toLocaleString()}`;
+
+/* ---------- cloud sync ---------- */
+if(typeof SYNC_KEYS!=='undefined'){['gsl_wallet','gsl_foils','gsl_backs'].forEach(k=>{if(!SYNC_KEYS.includes(k))SYNC_KEYS.push(k);});}
+if(typeof syncMerge==='function'){const _smS=syncMerge;syncMerge=function(k,loc,cl){
+ if(cl==null)return loc;if(loc==null)return cl;
+ if(k==='gsl_wallet'){const L=jp(loc)||{},C=jp(cl)||{};const w=(L.t||0)>=(C.t||0)?L:C;w.welcome=(L.welcome||C.welcome)?1:0;w.day=[L.day||'',C.day||''].sort().pop();return JSON.stringify(w);}
+ if(k==='gsl_foils')return JSON.stringify([...new Set([...(jp(cl)||[]),...(jp(loc)||[])])]);
+ if(k==='gsl_backs'){const L=jp(loc)||{},C=jp(cl)||{};return JSON.stringify({own:[...new Set([...(C.own||[]),...(L.own||[]),'classic'])],on:L.on||C.on||'classic'});}
+ return _smS(k,loc,cl);};}
+if(typeof syncApplyMemory==='function'){const _saS=syncApplyMemory;syncApplyMemory=function(){const r=_saS.apply(this,arguments);
+ try{const w=jp(lsRaw('gsl_wallet'));if(w)Object.assign(WALLET,w);const f=jp(lsRaw('gsl_foils'));if(f)f.forEach(id=>FOILS.add(id));const b=jp(lsRaw('gsl_backs'));if(b){BACKS.own=[...new Set([...(b.own||[]),'classic'])];BACKS.on=b.on||'classic';}}catch(e){}
+ return r;};}
+
+/* ---------- welcome gift for new and existing players ---------- */
+let GOLD_WELCOME=0;
+if(!WALLET.welcome){const stars=typeof starTotal==='function'?starTotal():0;GOLD_WELCOME=300+Math.min(600,stars*10);WALLET.welcome=1;WALLET.g+=GOLD_WELCOME;walletSave();}
+
+/* ---------- earning gold ---------- */
+const GOLD_DAILY_BONUS=50;
+function goldMult(kind){const d=kind==='story'||kind==='practice'?(typeof curDiff==='function'?curDiff():'normal'):(typeof MODE_DIFF!=='undefined'?MODE_DIFF:'normal');return ({easy:.75,normal:1,hard:1.5})[d]||1;}
+function goldFor(win){
+ if(G&&G.mp)return {kind:'online',amt:win?30:10,why:win?'Online victory':'Online match'};
+ const S=UI.story;
+ if(S&&S.tut)return null;
+ if(S&&S.dc)return {kind:'dungeon',amt:(win?12:3)*goldMult('dungeon'),why:win?'Dungeon battle won':'Dungeon battle'};
+ if(S&&S.pr)return {kind:'practice',amt:(win?10:0)*goldMult('practice'),why:'Battle Select win'};
+ if(S&&typeof S.i==='number')return {kind:'story',amt:(win?(G.goldFirst?40:15):5)*goldMult('story'),why:win?(G.goldFirst?'Story chapter cleared':'Story chapter replayed'):'Story battle'};
+ return {kind:'quick',amt:(win?25:5)*goldMult('quick'),why:win?'Quick Battle victory':'Quick Battle'};}
+{const _sgG=startGame;startGame=function(){const r=_sgG.apply(this,arguments);try{if(G&&UI.story&&typeof UI.story.i==='number'){const c=STORY.chapters[UI.story.i];G.goldFirst=!!(c&&!STORY_DONE.includes(c.id));}}catch(e){}return r;};}
+const GOLD_SEEN=new WeakSet(),GOLD_MP=new Set();
+function goldCheck(){if(!G||!G.over||G.over.w==null||G.goldRes!==undefined||GOLD_SEEN.has(G))return;
+ GOLD_SEEN.add(G);const win=G.over.w===0;
+ if(G.mp){const key=(typeof MP!=='undefined'&&MP.code||'')+':'+G.turnNo;if(GOLD_MP.has(key)){G.goldRes=null;return;}GOLD_MP.add(key);}
+ const g=goldFor(win);if(!g||g.amt<=0){G.goldRes=null;return;}
+ let amt=addGold(g.amt),bonus=0;const today=typeof dayKey==='function'?dayKey():new Date().toISOString().slice(0,10);
+ if(win&&WALLET.day!==today){WALLET.day=today;bonus=addGold(GOLD_DAILY_BONUS);}
+ G.goldRes={amt,why:g.why,bonus};}
+function goldResHTML(){const R=G&&G.goldRes;if(!R)return '';return `<div class="goldres">${fmtGold(R.amt)} <small>${R.why}</small>${R.bonus?`<br>${fmtGold(R.bonus)} <small>first win of the day</small>`:''}<br><small class="gbal">You have ${fmtGold(WALLET.g)}. Spend it in the Card Shop.</small></div>`;}
+
+/* ---------- rarity ---------- */
+const RARITY={C:{name:'Common',col:'#c8c8d0'},R:{name:'Rare',col:'#60b0ff'},L:{name:'Legendary',col:'#ffc040'}};
+function storyRarity(id){for(const L of Object.values(STORY_REWARDS)){const e=L.find(x=>x[0]===id);if(e)return e[1]>=3?'L':e[1]===2?'R':'C';}return 'C';}
+function cardRarity(id){const d=CARDS[id];if(!d)return 'C';if(STORY_REWARDS&&rewardSource(id))return storyRarity(id);const c=d.cost||0;return c>=7?'L':c>=4||d.type==='personality'?'R':'C';}
+function rollRarity(w){const r=Math.random()*(w.C+w.R+w.L);return r<w.C?'C':r<w.C+w.R?'R':'L';}
+
+/* ---------- pools ---------- */
+function storyActsOpen(){const acts=new Set();STORY.chapters.forEach(c=>{if(STORY_DONE.includes(c.id))acts.add(c.act);});return acts;}
+function storyPackPool(){const acts=storyActsOpen(),out=[];for(const [a,L] of Object.entries(STORY_REWARDS)){L.forEach(([id])=>{if(CARDS[id]&&(acts.has(+a)||OWNED.has(id)))out.push(id);});}return [...new Set(out)];}
+function storyCardsAll(){return [...new Set(Object.values(STORY_REWARDS).flat().map(x=>x[0]).filter(id=>CARDS[id]))];}
+function foilPool(){return qdPool().filter(id=>CARDS[id]&&!CARDS[id].token);}
+function pickFrom(pool,rar,preferNew,isNew){let L=pool.filter(id=>cardRarity(id)===rar);if(!L.length)L=pool.slice();if(!L.length)return null;
+ const fresh=L.filter(isNew);if(fresh.length&&Math.random()<preferNew)L=fresh;return L[Math.floor(Math.random()*L.length)];}
+
+const PACKS={
+ story:{name:'Story Pack',price:150,n:3,blurb:'3 story cards from the campaigns you have started. New cards join your collection; repeats come back shiny.',
+  slots:[{C:70,R:25,L:5},{C:70,R:25,L:5},{C:0,R:80,L:20}]},
+ foil:{name:'Foil Pack',price:100,n:5,blurb:'5 shiny foil versions of any playable card. Foils sparkle in your hand, your deck and on the battlefield.',
+  slots:[{C:65,R:28,L:7},{C:65,R:28,L:7},{C:65,R:28,L:7},{C:65,R:28,L:7},{C:0,R:75,L:25}]}};
+function openPack(kind){const P=PACKS[kind];const pool=kind==='story'?storyPackPool():foilPool();if(!pool.length)return null;const out=[],seen=new Set();
+ for(const w of P.slots){let id=null;for(let k=0;k<6&&(!id||seen.has(id));k++)id=pickFrom(pool,rollRarity(w),kind==='story'?.7:.75,x=>kind==='story'?!OWNED.has(x):!FOILS.has(x));if(!id)continue;seen.add(id);
+  const res={id,rar:cardRarity(id)};
+  if(kind==='story'){if(!OWNED.has(id)){OWNED.add(id);res.res='new';}else if(!FOILS.has(id)){FOILS.add(id);res.res='foil';res.foil=1;}else{res.res='gold';res.gold=20;}}
+  else{res.foil=1;if(!FOILS.has(id)){FOILS.add(id);res.res='foil';}else{res.res='gold';res.gold=10;}}
+  if(res.gold)addGold(res.gold);out.push(res);}
+ saveOwned();foilSave();return out;}
+
+/* ---------- card backs ---------- */
+const CARD_BACKS={classic:{name:'Gaia Saga',price:0},
+ blackhand:{name:'Black Hand',price:250,c:['#6a0c18','#12020a','#d8a040','#ff4040']},
+ creed:{name:'CREED Steel',price:250,c:['#46505e','#0c1016','#c8d0e0','#ff3030']},
+ concord:{name:'Iron Concord',price:250,c:['#5a3a18','#140a04','#e09040','#ffd060']},
+ magus:{name:'Magus Violet',price:250,c:['#40206a','#0a0418','#c8a8ff','#ff80ff']},
+ grandelf:{name:'Grand Elven',price:250,c:['#1c5040','#03120e','#c8f0e0','#ffffff']},
+ choir:{name:'Black Choir',price:250,c:['#221a2a','#000000','#b070ff','#ff60c0']},
+ serenity:{name:'Serenity Dawn',price:250,c:['#c86a4a','#2a1030','#ffe0a0','#80e0ff']}};
+const BACK_CACHE={};
+function backData(k){if(BACK_CACHE[k])return BACK_CACHE[k];const o=CARD_BACKS[k];if(!o||!o.c)return null;const [c1,c2,ln,gem]=o.c;
+ const W=256,H=192,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const g=x.createRadialGradient(W/2,H/2,10,W/2,H/2,160);g.addColorStop(0,c1);g.addColorStop(1,c2);x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.globalAlpha=.16;x.strokeStyle=ln;x.lineWidth=1;for(let i=-H;i<W;i+=14){x.beginPath();x.moveTo(i,0);x.lineTo(i+H,H);x.stroke();x.beginPath();x.moveTo(i+H,0);x.lineTo(i,H);x.stroke();}x.globalAlpha=1;
+ x.strokeStyle=ln;x.lineWidth=4;x.strokeRect(6,6,W-12,H-12);x.lineWidth=1.5;x.strokeRect(13,13,W-26,H-26);
+ [[13,13],[W-13,13],[13,H-13],[W-13,H-13]].forEach(([a,b])=>{x.fillStyle=ln;x.beginPath();x.arc(a,b,4,0,7);x.fill();});
+ const cx=W/2,cy=H/2,R=52;x.fillStyle=ln;x.beginPath();for(let i=0;i<24;i++){const ang=i*Math.PI/12,r=i%2?R:R+9;x.lineTo(cx+Math.cos(ang-.11)*r,cy+Math.sin(ang-.11)*r);x.lineTo(cx+Math.cos(ang+.11)*r,cy+Math.sin(ang+.11)*r);}x.closePath();x.fill();
+ x.fillStyle=c2;x.beginPath();x.arc(cx,cy,R-8,0,7);x.fill();x.strokeStyle=ln;x.lineWidth=2;x.beginPath();x.arc(cx,cy,R-14,0,7);x.stroke();
+ x.fillStyle=ln;x.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4-Math.PI/2,r=i%2?10:34;x.lineTo(cx+Math.cos(a)*r,cy+Math.sin(a)*r);}x.closePath();x.fill();
+ x.fillStyle=gem;x.beginPath();x.arc(cx,cy,6,0,7);x.fill();
+ x.fillStyle=ln;x.textAlign='center';x.font='bold 15px Georgia,serif';x.fillText('GAIA  SAGA',cx,34);x.fillText(o.name.toUpperCase(),cx,H-24);
+ return BACK_CACHE[k]=cv.toDataURL('image/jpeg',.9);}
+let BACK_ORIG=undefined,BACK_HAVE_ORIG=false;
+function applyBack(){try{const cur=BUNDLED_ART.cardback,ours=Object.values(BACK_CACHE);if(!ours.includes(cur)){BACK_ORIG=cur;BACK_HAVE_ORIG=true;}
+ if(BACKS.on&&BACKS.on!=='classic'&&CARD_BACKS[BACKS.on]){const d=backData(BACKS.on);if(d&&BUNDLED_ART.cardback!==d)BUNDLED_ART.cardback=d;}
+ else if(BACK_HAVE_ORIG&&ours.includes(BUNDLED_ART.cardback)){if(BACK_ORIG===undefined)delete BUNDLED_ART.cardback;else BUNDLED_ART.cardback=BACK_ORIG;}}catch(e){}}
+function backPreview(k){if(k==='classic'){const cur=BUNDLED_ART.cardback,ours=Object.values(BACK_CACHE);if(cur&&!ours.includes(cur))return artU(cur);return BACK_HAVE_ORIG&&BACK_ORIG?artU(BACK_ORIG):genBack();}return backData(k);}
+
+/* ---------- foil look on your own cards ---------- */
+{const _tH=tileHTML;tileHTML=function(id){const h=_tH.apply(this,arguments);return FOILS.has(id)?h.replace('<div class="hc ','<div class="hc foil '):h;};}
+{const _uH=unitHTML;unitHTML=function(u){const h=_uH.apply(this,arguments);return u&&u.card&&u.owner===0&&FOILS.has(u.card.id)&&!u.flipped?h.replace('<div class="u ','<div class="u foil '):h;};}
+
+/* ---------- screens ---------- */
+const PK={kind:null,cards:[],open:[]};
+function shopHTML(){const sp=storyPackPool(),all=storyCardsAll(),own=all.filter(id=>OWNED.has(id)).length,fp=foilPool(),fown=fp.filter(id=>FOILS.has(id)).length;
+ const pack=(k,ok,why,prog)=>{const P=PACKS[k],afford=WALLET.g>=P.price;return `<div class="shpack ${k}"><div class="shstack"><img src="${cardBack()}"><img src="${cardBack()}"><img src="${cardBack()}"></div>
+  <div class="shinfo"><b>${P.name}</b><small>${P.blurb}</small><small class="shprog">${prog}</small>
+  ${ok?`<button class="${afford?'':'dim'}" data-a="shbuy" data-id="${k}">Buy for ${fmtGold(P.price)}</button>`:`<small class="shwhy">${why}</small>`}</div></div>`;};
+ const backs=Object.entries(CARD_BACKS).map(([k,o])=>{const own=BACKS.own.includes(k),on=BACKS.on===k;return `<div class="shback ${on?'on':''}"><img src="${backPreview(k)}"><b>${o.name}</b>
+  ${on?'<small>Equipped</small>':own?`<button data-a="shbackon" data-id="${k}">Use</button>`:`<button class="${WALLET.g>=o.price?'':'dim'}" data-a="shbackbuy" data-id="${k}">${fmtGold(o.price)}</button>`}</div>`;}).join('');
+ return `<div class="screen shop"><div class="shhead"><button data-a="shback">Back</button><h2>CARD SHOP</h2><div class="shgold">${fmtGold(WALLET.g)}</div></div>
+ ${GOLD_WELCOME?`<div class="shwel">Welcome gift: ${fmtGold(GOLD_WELCOME)} to get you started${GOLD_WELCOME>300?', including a bonus for your Challenge Stars':''}.</div>`:''}
+ <div class="pick">Booster packs</div>
+ ${pack('story',sp.length>0,'Win a chapter of any story campaign to add its cards to Story Packs.',`Story cards collected: ${own} / ${all.length}`)}
+ ${pack('foil',fp.length>0,'',`Foils collected: ${fown} / ${fp.length}`)}
+ <div class="pick">Card backs</div><div class="shbacks">${backs}</div>
+ <div class="pick">Earning gold</div>
+ <div class="shearn"><div><b>Story chapter</b><span>${fmtGold(40)} first clear, ${fmtGold(15)} replay</span></div><div><b>Quick Battle</b><span>${fmtGold(25)} win, ${fmtGold(5)} loss</span></div>
+ <div><b>Online match</b><span>${fmtGold(30)} win, ${fmtGold(10)} loss</span></div><div><b>Dungeon battle</b><span>${fmtGold(12)} win</span></div><div><b>Battle Select</b><span>${fmtGold(10)} win</span></div>
+ <div><b>First win each day</b><span>+${fmtGold(GOLD_DAILY_BONUS)}</span></div></div>
+ <small class="shnote">Easy pays a little less and Hard pays half as much again. Packs never take away cards you already have.</small></div>`;}
+function packHTML(){const all=PK.open.every(Boolean);
+ return `<div class="screen packopen"><h2>${PACKS[PK.kind].name.toUpperCase()}</h2><small>${all?'All revealed!':'Tap a card to reveal it.'}</small>
+ <div class="pkrow">${PK.cards.map((c,i)=>{const d=CARDS[c.id],R=RARITY[c.rar];if(!PK.open[i])return `<div class="pkc back r${c.rar}" data-a="pkflip" data-id="${i}"><img src="${cardBack()}"></div>`;
+  return `<div class="pkc face r${c.rar} ${c.foil?'foil':''}" style="--rc:${R.col}"><img src="${art(c.id)}"><div class="pkn">${d.name}</div><div class="pkr">${R.name}</div>
+   <div class="pkres ${c.res}">${c.res==='new'?'NEW CARD!':c.res==='foil'?'FOIL!':`Repeat: +${fmtGold(c.gold)}`}</div></div>`;}).join('')}</div>
+ ${all?`<div class="pkbtns">${WALLET.g>=PACKS[PK.kind].price?`<button data-a="shbuy" data-id="${PK.kind}">Open another (${fmtGold(PACKS[PK.kind].price)})</button>`:''}<button data-a="shop">Back to shop</button></div>`:`<button class="pkall" data-a="pkall">Reveal all</button>`}
+ <div class="shgold">${fmtGold(WALLET.g)}</div></div>`;}
+(function(){const s=document.createElement('style');s.textContent=`
+.gcoin{display:inline-block;width:.9em;height:.9em;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff2a0,#f0b020 55%,#a06a10);box-shadow:0 0 0 1px #6a4a10;vertical-align:-.1em;margin-right:3px}
+.hc.foil::after,.u.foil::after,.pkc.foil::after{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 15%,rgba(255,60,200,.32) 32%,rgba(60,220,255,.32) 48%,rgba(255,240,60,.32) 64%,transparent 82%);background-size:260% 260%;mix-blend-mode:color-dodge;animation:foilmv 3.2s linear infinite}
+.hc.foil,.u.foil{box-shadow:0 0 0 2px #fff6,0 0 8px #c8a0ff}
+@keyframes foilmv{from{background-position:120% 0}to{background-position:-160% 0}}
+.goldres{margin:8px auto;padding:6px 10px;background:#2a2010;border:2px solid #c89a30;color:#ffe9a0;font-size:15px;max-width:320px;text-align:center}.goldres small{color:#e8d8b0}.goldres .gbal{font-size:11px;color:#bba}
+.shop{padding:10px;max-width:520px;margin:0 auto}.shhead{display:flex;align-items:center;gap:8px}.shhead h2{flex:1;text-align:center;margin:4px 0;color:#ffd86a}.shgold{font-size:18px;color:#ffe9a0;font-weight:bold;text-align:center}
+.shwel{background:#203020;border:1px solid #5a8a5a;color:#c8f0c8;padding:6px;margin:6px 0;font-size:13px;text-align:center}
+.shpack{display:flex;gap:12px;align-items:center;background:#141428;border:2px solid #3a3a6a;padding:10px;margin:6px 0}.shpack.story{border-color:#8a6a2a}.shpack.foil{border-color:#7a5aba}
+.shstack{position:relative;width:86px;height:70px;flex:none}.shstack img{position:absolute;width:72px;height:54px;object-fit:cover;border:2px solid #000;box-shadow:0 2px 6px #000}.shstack img:nth-child(1){left:0;top:10px;transform:rotate(-10deg)}.shstack img:nth-child(2){left:8px;top:6px}.shstack img:nth-child(3){left:16px;top:2px;transform:rotate(9deg)}
+.shpack.foil .shstack img:nth-child(3){filter:hue-rotate(40deg) saturate(1.6) brightness(1.2)}
+.shinfo{display:flex;flex-direction:column;gap:4px;text-align:left}.shinfo b{color:#ffd86a;font-size:15px}.shinfo small{color:#ccd;font-size:12px}.shprog{color:#9ab!important}.shwhy{color:#e8b070!important}
+.shbacks{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.shback{background:#141428;border:2px solid #333;padding:4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}.shback.on{border-color:#ffd86a}.shback img{width:100%;aspect-ratio:4/3;object-fit:cover}.shback button{font-size:11px;padding:3px 4px}
+.shearn{display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:12px}.shearn div{background:#141428;padding:5px;display:flex;flex-direction:column;text-align:left}.shearn b{color:#ffd86a}.shnote{display:block;color:#99a;margin:6px 0 14px;font-size:11px}
+.packopen{text-align:center;padding:12px}.packopen h2{color:#ffd86a;margin:4px}.pkrow{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:14px 0}
+.pkc{width:130px;position:relative;cursor:pointer;border:3px solid #000;background:#0c0c18}.pkc.back img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}.pkc.back{animation:pkbob 1.6s ease-in-out infinite;box-shadow:0 0 0 2px #556}
+.pkc.back.rL{box-shadow:0 0 0 2px #ffc040,0 0 14px #ffc040}.pkc.back.rR{box-shadow:0 0 0 2px #60b0ff,0 0 8px #60b0ff}
+.pkc.face{cursor:default;animation:pkflip .45s ease-out both;box-shadow:0 0 0 2px var(--rc),0 0 16px var(--rc)}.pkc.face img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.pkn{font-size:12px;color:#fff;padding:3px 2px 0;min-height:2.4em}.pkr{font-size:11px;color:var(--rc);font-weight:bold}.pkres{font-size:11px;padding:2px;margin:3px;background:#222}.pkres.new{background:#2a5a2a;color:#c8ffc8}.pkres.foil{background:#4a2a6a;color:#f0d0ff}.pkres.gold{color:#ffe9a0}
+.pkc.face.rL{animation:pkflip .45s ease-out both,pkglow 1.4s ease-in-out .45s infinite}
+@keyframes pkbob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}@keyframes pkflip{from{transform:rotateY(90deg) scale(.9)}to{transform:none}}@keyframes pkglow{0%,100%{box-shadow:0 0 0 2px #ffc040,0 0 10px #ffc040}50%{box-shadow:0 0 0 3px #fff0a0,0 0 26px #ffc040}}
+.pkbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}`;document.head.appendChild(s);})();
+
+/* ---------- wiring ---------- */
+{const _rS=render;render=function(){applyBack();goldCheck();
+ if(UI.screen==='shop'){document.getElementById('app').innerHTML=shopHTML();try{musicSync();}catch(e){}return;}
+ if(UI.screen==='packopen'){document.getElementById('app').innerHTML=packHTML();try{musicSync();}catch(e){}return;}
+ const r=_rS.apply(this,arguments);
+ try{if(G&&G.over&&G.goldRes&&!document.querySelector('.goldres')){const o=document.querySelector('.over');if(o){const b=o.querySelector('.big');(b||o).insertAdjacentHTML(b?'afterend':'afterbegin',goldResHTML());}}}catch(e){}
+ return r;};}
+{const _tS=titleHTML;titleHTML=function(){let h=_tS();const btn=`<button data-a="shop">Card Shop ${fmtGold(WALLET.g)}</button>`;
+ if(h.includes('<button data-a="heroes">My Leaders</button>'))h=h.replace('<button data-a="heroes">My Leaders</button>','<button data-a="heroes">My Leaders</button>'+btn);
+ else h=h.replace('<button data-a="qdecks">Deck Builder</button>','<button data-a="qdecks">Deck Builder</button>'+btn);return h;};}
+{const _scS=storyClick;storyClick=function(a,id){
+ if(a==='shop'){G=null;UI.screen='shop';render();return true;}
+ if(a==='shback'){GOLD_WELCOME=0;UI.screen='title';render();return true;}
+ if(a==='shbuy'){const P=PACKS[id];if(!P)return true;const pool=id==='story'?storyPackPool():foilPool();if(!pool.length){flashMsg('Nothing to find in that pack yet.');return true;}
+  if(!spendGold(P.price)){flashMsg(`You need ${P.price} gold for a ${P.name}.`);return true;}
+  const cards=openPack(id);if(!cards||!cards.length){addGold(P.price);flashMsg('That pack was empty. Your gold was refunded.');return true;}
+  PK.kind=id;PK.cards=cards;PK.open=cards.map(()=>false);GOLD_WELCOME=0;try{SFX.coin();}catch(e){}UI.screen='packopen';render();return true;}
+ if(a==='pkflip'){const i=+id;if(!PK.open[i]){PK.open[i]=true;const c=PK.cards[i];try{(c.rar==='L'?SFX.win:c.rar==='R'?SFX.magic:SFX.tap)();}catch(e){}render();}return true;}
+ if(a==='pkall'){PK.open=PK.open.map(()=>true);try{SFX.magic();}catch(e){}render();return true;}
+ if(a==='shbackbuy'){const o=CARD_BACKS[id];if(!o||BACKS.own.includes(id))return true;if(!spendGold(o.price)){flashMsg(`You need ${o.price} gold for that card back.`);return true;}
+  BACKS.own.push(id);BACKS.on=id;backSave();try{SFX.coin();}catch(e){}flashMsg(`${o.name} card back unlocked and equipped.`);render();return true;}
+ if(a==='shbackon'){if(BACKS.own.includes(id)){BACKS.on=id;backSave();render();}return true;}
+ return _scS(a,id);};}
+if(typeof musicWanted==='function'){const _mwS=musicWanted;musicWanted=function(){if(UI.screen==='shop'||UI.screen==='packopen')return 'workshop';return _mwS();};}
+
 </script>
 <script>(function(){const T=()=>{if(typeof titleHTML!=='function'||typeof storyClick!=='function')return setTimeout(T,50);
  const _t=titleHTML;titleHTML=function(){const i=window.GSL_FB&&GSL_FB.info();let row;
